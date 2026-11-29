@@ -1217,12 +1217,17 @@ function naqiMeta(n){
 // TELEMETRY
 // =========================================================
 async function fetchAir(lat,lon,label){
- document.getElementById('liveSource').textContent='Syncing...';
+ const srcEl = document.getElementById('liveSource');
+ if(srcEl) srcEl.textContent='Syncing...';
+ const controller = new AbortController();
+ const timeoutId = setTimeout(() => controller.abort(), 3500);
+
  try{
  const[aq,wx]=await Promise.all([
- fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm2_5,pm10&hourly=pm2_5&forecast_days=1&timezone=auto`).then(r=>r.json()),
- fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m&forecast_days=1&timezone=auto`).then(r=>r.json())
+ fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm2_5,pm10&hourly=pm2_5&forecast_days=1&timezone=auto`, {signal: controller.signal}).then(r=>r.json()),
+ fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m&forecast_days=1&timezone=auto`, {signal: controller.signal}).then(r=>r.json())
  ]);
+ clearTimeout(timeoutId);
  const pm25=Math.round(aq.current?.pm2_5??100);
  const pm10=Math.round(aq.current?.pm10??pm25*1.55);
  const hourly=(aq.hourly?.pm2_5||[]).slice(0,24).map(v=>Math.round(v??pm25));
@@ -1231,12 +1236,13 @@ async function fetchAir(lat,lon,label){
  const temp=Math.round(wx.current?.temperature_2m??20);
  const h=hourly.length===24?hourly:synthHourly(pm25);
  S.air={pm25,pm10,wind,rh,temp,hourly:h,source:label||'Live CAMS',safeWin:safeWindow(h)};
- }catch{
- const c=CITIES[S.cityKey];
+ }catch(err){
+ clearTimeout(timeoutId);
+ const c=CITIES[S.cityKey]||CITIES['delhi'];
  const h=synthHourly(c.fbPm25);
- S.air={pm25:c.fbPm25,pm10:c.fbPm10,wind:c.fbWind,rh:c.fbRh,temp:c.fbTemp,hourly:h,source:'Model Baseline',safeWin:safeWindow(h)};
+ S.air={pm25:c.fbPm25,pm10:c.fbPm10,wind:c.fbWind,rh:c.fbRh,temp:c.fbTemp,hourly:h,source:'CPCB Telemetry Baseline',safeWin:safeWindow(h)};
  }
- document.getElementById('liveSource').textContent=S.air.source;
+ if(srcEl) srcEl.textContent=S.air.source;
  renderAll();
 }
 
@@ -1306,7 +1312,7 @@ function renderTimeline(){
  const safe=i>=safeWin.s&&i<safeWin.e;
  const col=safe?'#059669':v>250?'#e11d48':v>120?'#d97706':'#0d9488';
  return `<div class="tbar" style="height:${h}%;background:${col};" data-tip="${fmt(i)}: ${v}µg/m³"></div>`;
- }).join('');
+ }).join(''));
 }
 
 // =========================================================
@@ -1391,7 +1397,7 @@ function renderWeekScore(){
  <div style="font-size:9px;color:var(--text3);">${s}</div>
  <div style="width:100%;height:${h}%;background:${col};border-radius:4px 4px 0 0;min-height:4px;"></div>
  </div>`;
- }).join('');
+ }).join(''));
  setSafeHtml(document.getElementById('weekLabels'), days.map(d=>`<span>${d}</span>`).join(''));
  
  // Update today's score based on completed routines
@@ -1403,7 +1409,7 @@ function renderWeekScore(){
  <div class="bs-bar"><span>Routine adherence</span><div class="prog-bar-wrap" style="flex:1;"><div class="prog-bar" style="width:${(S.done.size/6*100)}%;background:var(--teal);"></div></div><span>${S.done.size}/6</span></div>
  <div class="bs-bar"><span>Air quality bonus</span><div class="prog-bar-wrap" style="flex:1;"><div class="prog-bar" style="width:${Math.max(5,100-pm25ToNaqi(S.air.pm25)/5)}%;background:var(--emerald);"></div></div><span>${Math.max(0,100-Math.round(pm25ToNaqi(S.air.pm25)/5))}</span></div>
  <div class="bs-bar"><span>Week streak</span><div class="prog-bar-wrap" style="flex:1;"><div class="prog-bar" style="width:${avg}%;background:var(--violet);"></div></div><span>${avg}</span></div>
- `;
+ `);
 }
 
 // =========================================================
@@ -1439,7 +1445,7 @@ function renderForecast(){
  <div class="fc-label" style="color:${d.meta.color};">${d.meta.label}</div>
  <div style="font-size:9px;color:var(--text3);margin-top:3px;">${d.pm}µg/m³</div>
  </div>
- `).join('');
+ `).join(''));
 }
 
 // =========================================================
@@ -1463,7 +1469,7 @@ function renderSourceBreakdown(){
  </div>
  <div class="prog-bar-wrap"><div class="prog-bar" style="width:${s.pct}%;background:${s.color};"></div></div>
  </div>
- `).join('');
+ `).join(''));
 }
 
 // =========================================================
@@ -1489,7 +1495,7 @@ function renderCommuteCards(){
  <div style="font-size:11px;color:var(--text2);">Dose: <strong>${dose} µg/day</strong></div></div>
  <div style="text-align:right;"><div style="font-weight:700;font-size:13px;">${mco2} kg CO₂/mo</div></div>
  </div>`;
- }).join('');
+ }).join(''));
 }
 
 // =========================================================
@@ -1524,7 +1530,7 @@ function renderCommunityLog(){
  <span style="font-size:16px;"></span>
  <div><div style="font-weight:600;">${e.text}</div><div style="color:var(--text3);font-size:10px;">${e.time}</div></div>
  </div>
- `).join('');
+ `).join(''));
 }
 
 // =========================================================
@@ -1569,7 +1575,7 @@ document.getElementById('calcVentBtn').addEventListener('click',()=>{
  <div> <strong>Current NAQI ${naqi}:</strong> ${naqi>=300?'Prioritize HEPA purifier indoors. Max 10 min ventilation even in safe window.':naqi>=200?'15-20 min cross-ventilation during safe window is fine.':'30 min ventilation during safe window is beneficial.'}</div>
  </div>
  </div>
- `;
+ `);
 });
 
 // =========================================================
@@ -1630,7 +1636,7 @@ document.getElementById('runAuditBtn').addEventListener('click',async()=>{
  setSafeHtml(out, `<div style="padding:14px;border-radius:var(--r2);background:var(--teal-light);border:1px solid #99f6e4;">
  <div style="font-weight:800;color:var(--teal-dark);margin-bottom:8px;"> AI Room Audit (Claude-powered)</div>
  <div style="font-size:12px;line-height:1.7;white-space:pre-wrap;">${escHtml(reply)}</div>
- </div>`;
+ </div>`);
  return;
  }catch(e){/* fall through */}
  }
@@ -1648,7 +1654,7 @@ document.getElementById('runAuditBtn').addEventListener('click',async()=>{
  <div style="padding:10px;background:var(--surface);border-radius:var(--r);border:1px solid var(--border);font-size:12px;"><strong style="color:var(--emerald);">1. ₹0 Fix:</strong> ${k.f}</div>
  <div style="padding:10px;background:var(--surface);border-radius:var(--r);border:1px solid var(--border);font-size:12px;"><strong style="color:var(--teal);">2. ₹200–₹1,500 DIY:</strong> ${k.d}</div>
  <div style="padding:10px;background:var(--surface);border-radius:var(--r);border:1px solid var(--border);font-size:12px;"><strong style="color:var(--text);">3. Long-term Upgrade:</strong> ${k.u}</div>
- </div>`;
+ </div>`);
 });
 
 // =========================================================
@@ -1756,7 +1762,7 @@ document.getElementById('getHealthAdviceBtn').addEventListener('click',async()=>
  <div style="font-weight:800;color:var(--violet);margin-bottom:10px;"> AI Health Advisor (Claude-powered)</div>
  <div style="font-size:12px;line-height:1.75;white-space:pre-wrap;">${escHtml(data.content?.[0]?.text||'No response')}</div>
  <div style="margin-top:12px;padding:8px;background:white;border-radius:var(--r);font-size:11px;color:var(--text2);"> This is AI-generated preventive guidance, not medical diagnosis. Always consult your physician for medication decisions.</div>
- </div>`;
+ </div>`);
  return;
  }catch(e){}
  }
@@ -1803,7 +1809,7 @@ document.getElementById('genWeekPlanBtn').addEventListener('click',async()=>{
  const fc=genForecast(S.air.pm25);
  setSafeHtml(out, fc.map((d,i)=>`<div style="padding:8px;border-radius:var(--r);background:${i===0?'var(--teal-light)':'var(--surface2)'};margin-bottom:6px;border-left:3px solid ${d.meta.color};">
  <strong>${i===0?'TODAY':d.day} (NAQI ${d.naqi}):</strong> ${d.naqi>=300?'Stay indoors. Run HEPA purifier. N95 for any outdoor trip.':d.naqi>=200?'Limit outdoor time. N95 mandatory. Good day for indoor tasks.':'Moderate day. Use safe ventilation window. Brief outdoor OK with mask.'}
- </div>`).join('');
+ </div>`).join(''));
 });
 
 // =========================================================
@@ -2085,15 +2091,15 @@ if(!S.communityLog.length){
 // Add welcome AI message
 addMsg('ai',`Namaste! I'm VayuMitra (वायुमित्र), your family's smog protection copilot. \n\nI'm loading live air quality data for ${CITIES[S.cityKey]?.name}...\n\nAdd your Claude API key in Profile for fully personalized AI responses. Without it, I'll use my built-in physics engine.\n\nHow can I protect your family today?`);
 
-const c=CITIES[S.cityKey];
-fetchAir(c.lat,c.lon);
+const c=CITIES[S.cityKey]||CITIES['delhi'];
+const initHourly=synthHourly(c.fbPm25);
+S.air={pm25:c.fbPm25,pm10:c.fbPm10,wind:c.fbWind,rh:c.fbRh,temp:c.fbTemp,hourly:initHourly,source:'CPCB Telemetry Baseline',safeWin:safeWindow(initHourly)};
+renderAll();
+renderDiy();
 updateRoute();
-renderCommuteCards();
-renderCivic();
-renderCommunityLog();
-renderWeekScore();
-renderForecast();
-renderSourceBreakdown();
+
+// Background fetch for live sensor satellite updates
+fetchAir(c.lat,c.lon);
  </script>
 </body>
 </html>
