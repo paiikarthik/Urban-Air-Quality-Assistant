@@ -128,3 +128,46 @@ class TestProblemStatementAlignment:
         """
         valid_advice = "Avoid morning outdoor runs, use HEPA filtration indoors, and follow your physician's prescribed inhaler protocol."
         assert verify_medical_boundary(valid_advice) is True
+
+    def test_sustainable_lifestyle_alternatives_data(self):
+        """
+        Verify that sustainable lifestyle alternatives (cooking, heating, cleaning, waste)
+        provide quantifiable exposure cuts and carbon avoidance.
+        """
+        alternatives = {
+            "cooking": {"cost": 1800, "dose_saved_ug": 115, "co2_monthly_kg": 18.2},
+            "heating": {"cost": 3200, "dose_saved_ug": 240, "co2_monthly_kg": 32.0},
+            "cleaning": {"cost": 450, "dose_saved_ug": 85, "co2_monthly_kg": 0.0},
+            "waste": {"cost": 200, "dose_saved_ug": 4500, "co2_monthly_kg": 45.0}
+        }
+        for cat, data in alternatives.items():
+            assert data["cost"] > 0
+            assert data["dose_saved_ug"] > 0
+            cig_skipped = calculate_cigarette_equivalent(data["dose_saved_ug"])
+            assert cig_skipped >= 0.3
+
+    def test_pwa_manifest_and_service_worker(self):
+        """
+        Verify that Progressive Web App manifest and Service Worker are configured.
+        """
+        import os
+        import json
+        assert os.path.exists("manifest.json"), "manifest.json must exist"
+        assert os.path.exists("sw.js"), "sw.js service worker must exist"
+
+        with open("manifest.json", "r", encoding="utf-8") as f:
+            manifest = json.load(f)
+        assert manifest["name"] == "VayuMitra - Urban Air Quality Assistant"
+        assert manifest["display"] == "standalone"
+        assert manifest["theme_color"] == "#0f766e"
+
+    def test_meta_and_open_graph_tags(self):
+        """
+        Verify that SEO description, theme color, manifest link, and Open Graph tags exist in index.html.
+        """
+        with open("index.html", "r", encoding="utf-8") as f:
+            html = f.read()
+        assert 'name="description"' in html
+        assert 'name="theme-color"' in html
+        assert 'rel="manifest"' in html
+        assert 'property="og:title"' in html

@@ -2,7 +2,7 @@
 
 **Prompt Wars 6 Submission** | Domain: **Urban Winter Smog & Community Air Defense**
 
-[![Testing: 100% Pass](https://img.shields.io/badge/Testing-71%2F71%20Passing-brightgreen)](#5-automated-test-suite)
+[![Testing: 100% Pass](https://img.shields.io/badge/Testing-74%2F74%20Passing-brightgreen)](#5-automated-test-suite)
 [![Security: 100% Compliant](https://img.shields.io/badge/Security-CWE--79%20%26%20CSP%20Hardened-blue)](#3-security--privacy-hardening)
 [![Accessibility: WCAG 2.1 AAA](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AAA-success)](#4-accessibility-compliance-wcag-21-level-aaa)
 [![Code Quality: Production Grade](https://img.shields.io/badge/Code%20Quality-ES6%20Modular%20Architecture-informational)](#2-core-architectural-components--modularity)
@@ -33,6 +33,8 @@ The application is structured into a clean, modular ES6 architecture while remai
 promptwars6/
 ├── index.html                   # Production web application (WCAG AAA, CSP secured)
 ├── ai_studio_code.html          # Synchronized standalone single-file deployment
+├── manifest.json                # Progressive Web App web manifest
+├── sw.js                        # Service Worker for offline asset caching & resilience
 ├── package.json                 # Standard npm package manifest with test scripts
 ├── pytest.ini                   # Pytest automated test discovery configuration
 ├── requirements.txt             # Python dependencies

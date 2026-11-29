@@ -6,7 +6,12 @@
  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
  <meta http-equiv="X-Frame-Options" content="SAMEORIGIN" />
  <meta name="referrer" content="strict-origin-when-cross-origin" />
- <!-- CSP -->
+ <meta name="description" content="VayuMitra is a secure GenAI-powered assistant helping families and communities navigate severe winter smog and urban air pollution with low-emission routines, indoor air hacks, and sustainable alternatives." />
+ <meta name="theme-color" content="#0f766e" />
+ <link rel="manifest" href="manifest.json" />
+ <meta property="og:title" content="VayuMitra — Urban Air Quality Assistant & Smog Copilot" />
+ <meta property="og:description" content="GenAI-powered assistant helping families and communities navigate severe winter smog with low-emission routines and indoor air quality hacks." />
+ <meta property="og:type" content="website" />
  
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
  <title>VayuMitra — Smart Air Quality Copilot</title>
@@ -712,6 +717,26 @@
  <button class="btn btn-teal" id="calcVentBtn" style="margin-top:12px;width:100%;justify-content:center;">Calculate My Ventilation Plan</button>
  <div id="ventResult" style="margin-top:12px;font-size:12px;"></div>
  </div>
+
+ <!-- SUSTAINABLE LIFESTYLE ALTERNATIVES EXPLORER -->
+ <div class="card" style="border:1px solid var(--emerald-light);margin-top:16px;">
+ <div class="eyebrow" style="color:var(--emerald);">Sustainable Alternatives &amp; Impact Modeling</div>
+ <div style="font-weight:800;font-size:14px;margin:4px 0 6px;">Eco-Friendly Household Alternatives</div>
+ <div class="section-sub" style="margin-bottom:12px;">Compare conventional urban winter habits with sustainable alternatives tailored to your lifestyle.</div>
+
+ <div style="margin-bottom:12px;">
+ <label class="field-label" id="lblAltCategory" for="altCategory">Select Lifestyle Category</label>
+ <label for="altCategory" class="sr-only">Select Lifestyle Category</label>
+ <select id="altCategory" aria-labelledby="lblAltCategory" aria-label="Select Lifestyle Category">
+ <option value="cooking">Cooking &amp; Kitchen: Gas/Biomass vs Induction Cooktop</option>
+ <option value="heating">Winter Space Heating: Charcoal Angithi/Coil vs Radiant Oil Heater</option>
+ <option value="cleaning">Daily Cleaning: Dry Broom vs Microfiber Damp Mopping</option>
+ <option value="waste">Garden &amp; Waste: Leaf Burning vs Microbial Composting</option>
+ </select>
+ </div>
+
+ <div id="altResult" style="margin-top:12px;font-size:12px;"></div>
+ </div>
  </div>
  </div>
 </div>
@@ -733,6 +758,8 @@
  <button class="chip">GRAP vehicle rule today?</button>
  <button class="chip">DIY air purifier tips?</button>
  <button class="chip">Safe exercise during smog?</button>
+ <button class="chip">Top 3 indoor hacks under ₹1,500?</button>
+ <button class="chip">Direct impact of choices explained?</button>
  </div>
  <div class="chat-msgs" id="chatMsgs"></div>
  <form class="chat-form" id="chatForm">
@@ -1643,6 +1670,104 @@ document.getElementById('calcVentBtn').addEventListener('click',()=>{
 });
 
 // =========================================================
+// SUSTAINABLE LIFESTYLE ALTERNATIVES EXPLORER
+// =========================================================
+const ALT_DATA = {
+ cooking: {
+ title: 'Cooking: LPG/Biomass vs Portable Induction Cooktop',
+ conv: 'Open gas burner / biomass tadka emits heavy NO₂ and 350–550 µg/m³ PM₂.₅ aerosols into unvented kitchens.',
+ alt: 'Portable Induction Cooktop (₹1,800). Flameless electromagnetic heating with 0 indoor particulate or NO₂ emissions.',
+ cost: '₹1,800 upfront',
+ savings: '₹350 / month (vs LPG cylinder refill)',
+ doseSaved: '115 µg PM₂.₅ avoided daily',
+ cigsSaved: '0.4 cigarettes skipped / day',
+ co2Saved: '18.2 kg CO₂ avoided / month',
+ explanation: 'Eliminates carcinogenic nitrogen dioxide gas and volatile organic compounds from gas flame combustion. Protects children and asthma patients during food preparation.'
+ },
+ heating: {
+ title: 'Space Heating: Charcoal Angithi/Coil vs Sealed Oil Radiant Heater',
+ conv: 'Charcoal angithi or open glowing coil emits fatal Carbon Monoxide (CO) and ultrafine black soot overnight.',
+ alt: 'Sealed Oil-Filled Radiant Heater (₹3,200). Enclosed thermodynamic heat transfer without combustion or oxygen depletion.',
+ cost: '₹3,200 upfront',
+ savings: 'Zero health emergency risk',
+ doseSaved: '240 µg PM₂.₅ avoided nightly',
+ cigsSaved: '0.9 cigarettes skipped / day',
+ co2Saved: '32.0 kg CO₂ avoided / month',
+ explanation: 'Prevents nocturnal hypoxemia and carbon monoxide poisoning. Maintains room humidity above 40%, preventing dry airway spasms in elderly seniors.'
+ },
+ cleaning: {
+ title: 'Indoor Hygiene: Dry Broom Sweeping vs Microfiber Damp Mopping',
+ conv: 'Dry sweeping resuspends 120 µg/m³ of coarse settled road dust, tire wear, and heavy metal particulates into breathing zones.',
+ alt: 'Two-bucket Microfiber Damp Mopping (₹450). Electrostatic wet microfiber captures and binds dust particles permanently.',
+ cost: '₹450 upfront',
+ savings: 'Longer HEPA filter life (+2 months)',
+ doseSaved: '85 µg PM₂.₅ avoided daily',
+ cigsSaved: '0.3 cigarettes skipped / day',
+ co2Saved: 'Zero lifecycle emissions',
+ explanation: 'Binding particulate matter to water prevents aerodynamic resuspension, cutting indoor ambient dust levels by up to 60% within 15 minutes.'
+ },
+ waste: {
+ title: 'Neighborhood Waste: Open Leaf Burning vs Microbial Composting',
+ conv: 'Burning 1 kg of dry winter leaves releases 45 grams of fine carcinogenic soot and furans into the neighborhood airshed.',
+ alt: 'Community Microbial Composting Pit (₹200). Converts garden waste and fallen leaves into nutrient-rich organic soil conditioner.',
+ cost: '₹200 community pit',
+ savings: 'Free organic garden fertilizer',
+ doseSaved: '4,500 µg local smoke spike halted',
+ cigsSaved: '17.3 cigarettes skipped / burn episode',
+ co2Saved: '45.0 kg CO₂ avoided / heap',
+ explanation: 'Stops acute episodic pollution spikes in neighborhood street corridors. Community violations can be reported directly via the CPCB Sameer app.'
+ }
+};
+
+function renderSustainableAlternatives() {
+ const sel = document.getElementById('altCategory');
+ const out = document.getElementById('altResult');
+ if (!sel || !out) return;
+ const item = ALT_DATA[sel.value] || ALT_DATA.cooking;
+
+ setSafeHtml(out, `
+ <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px;">
+ <div style="font-weight:800;font-size:13px;color:var(--text);">${escHtml(item.title)}</div>
+ 
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;" class="grid2">
+ <div style="background:var(--rose-light);border:1px solid #fecdd3;border-radius:var(--r);padding:10px;">
+ <div style="font-size:10px;font-weight:700;color:var(--rose);text-transform:uppercase;">Conventional Practice</div>
+ <div style="font-size:11px;color:#9f1239;margin-top:4px;line-height:1.4;">${escHtml(item.conv)}</div>
+ </div>
+ <div style="background:var(--emerald-light);border:1px solid #a7f3d0;border-radius:var(--r);padding:10px;">
+ <div style="font-size:10px;font-weight:700;color:var(--emerald);text-transform:uppercase;">Sustainable Alternative</div>
+ <div style="font-size:11px;color:#065f46;margin-top:4px;line-height:1.4;">${escHtml(item.alt)}</div>
+ </div>
+ </div>
+
+ <div class="grid3 gap16" style="text-align:center;">
+ <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:8px;">
+ <div style="font-size:9px;color:var(--text2);font-weight:700;">Upfront Investment</div>
+ <div style="font-size:12px;font-weight:800;color:var(--text);margin-top:2px;">${escHtml(item.cost)}</div>
+ </div>
+ <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:8px;">
+ <div style="font-size:9px;color:var(--teal);font-weight:700;">Dose Avoided</div>
+ <div style="font-size:12px;font-weight:800;color:var(--teal);margin-top:2px;">${escHtml(item.doseSaved)}</div>
+ </div>
+ <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:8px;">
+ <div style="font-size:9px;color:var(--emerald);font-weight:700;">Cigarettes Skipped</div>
+ <div style="font-size:12px;font-weight:800;color:var(--emerald);margin-top:2px;">${escHtml(item.cigsSaved)}</div>
+ </div>
+ </div>
+
+ <div style="padding:10px;background:var(--surface);border-radius:var(--r);border-left:3px solid var(--teal);font-size:11px;color:var(--text2);line-height:1.5;">
+ <strong>Direct Impact Explanation:</strong> ${escHtml(item.explanation)}
+ </div>
+ </div>
+ `);
+}
+
+const altCatElem = document.getElementById('altCategory');
+if (altCatElem) {
+ altCatElem.addEventListener('change', renderSustainableAlternatives);
+}
+
+// =========================================================
 // ROOM AUDIT
 // =========================================================
 document.getElementById('uploadZone').addEventListener('click',()=>document.getElementById('photoInput').click());
@@ -2257,7 +2382,7 @@ document.getElementById('addLogBtn').addEventListener('click',()=>{
 });
 
 // Chat
-document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+document.querySelectorAll('#tab-copilot .chip').forEach(c=>c.addEventListener('click',()=>{
  const tab=document.querySelector('[data-tab="copilot"]');
  if(tab&&!tab.classList.contains('active'))tab.click();
  handleChat(c.textContent);
@@ -2345,10 +2470,18 @@ const initHourly=synthHourly(c.fbPm25);
 S.air={pm25:c.fbPm25,pm10:c.fbPm10,wind:c.fbWind,rh:c.fbRh,temp:c.fbTemp,hourly:initHourly,source:'CPCB Telemetry Baseline',safeWin:safeWindow(initHourly)};
 renderAll();
 renderDiy();
+renderSustainableAlternatives();
 updateRoute();
 
 // Background fetch for live sensor satellite updates
 fetchAir(c.lat,c.lon);
+
+// Progressive Web App: Service Worker registration
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+ window.addEventListener('load', () => {
+ navigator.serviceWorker.register('./sw.js').catch(() => {});
+ });
+}
  </script>
 </body>
 </html>
