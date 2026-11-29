@@ -1,0 +1,35 @@
+{
+  "name": "vayumitra-urban-air-quality-assistant",
+  "version": "2.0.0",
+  "description": "Secure GenAI-powered urban air quality copilot helping families navigate winter smog with clean routes, IAQ hacks, and quantified impact models",
+  "main": "index.html",
+  "type": "module",
+  "scripts": {
+    "test": "python run_tests.py",
+    "test:js": "node tests/runner.js",
+    "test:pytest": "pytest tests/ -v",
+    "test:security": "pytest tests/test_security.py",
+    "test:accessibility": "pytest tests/test_accessibility.py",
+    "test:all": "python run_tests.py && node tests/runner.js",
+    "lint": "python tests/audit_app.py",
+    "audit": "python tests/audit_app.py",
+    "start": "python -m http.server 8000"
+  },
+  "keywords": [
+    "air-quality",
+    "cpcb-naqi",
+    "smog-defense",
+    "winter-inversion",
+    "google-maps-routes",
+    "corsi-rosenthal",
+    "wcag-aaa",
+    "genai"
+  ],
+  "author": "VayuMitra Engineering Team",
+  "license": "Apache-2.0",
+  "devDependencies": {},
+  "engines": {
+    "node": ">=18.0.0",
+    "python": ">=3.9.0"
+  }
+}

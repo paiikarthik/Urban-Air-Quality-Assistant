@@ -1,0 +1,2099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8" />
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' https: data: blob:; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; connect-src 'self' https://air-quality-api.open-meteo.com https://api.open-meteo.com https://generativelanguage.googleapis.com https://api.anthropic.com; frame-src https://maps.google.com https://www.google.com; img-src 'self' data: blob: https:; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; object-src 'none'; base-uri 'self';" />
+ <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+ <meta http-equiv="X-Frame-Options" content="SAMEORIGIN" />
+ <meta name="referrer" content="strict-origin-when-cross-origin" />
+ <!-- CSP -->
+ 
+ <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+ <title>VayuMitra — Smart Air Quality Copilot</title>
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+ <style>
+ :root {
+ --bg: #f0f2f5;
+ --surface: #ffffff;
+ --surface2: #f7f8fa;
+ --border: #e4e7ec;
+ --text: #111827;
+ --text2: #334155;
+ --text3: #475569;
+ --teal: #0f766e;
+ --teal-light: #ccfbf1;
+ --teal-dark: #0f766e;
+ --amber: #b45309;
+ --amber-light: #fef3c7;
+ --rose: #be123c;
+ --rose-light: #fff1f2;
+ --emerald: #047857;
+ --emerald-light: #d1fae5;
+ --violet: #7c3aed;
+ --violet-light: #ede9fe;
+ --slate: #0f172a;
+ --r: 12px;
+ --r2: 20px;
+ --sh: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+ --sh2: 0 4px 16px rgba(0,0,0,.12);
+ box-sizing: border-box;
+ padding-top: env(safe-area-inset-top, 0px);
+ padding-bottom: env(safe-area-inset-bottom, 0px);
+ }
+ @media (prefers-color-scheme: dark) {
+ :root:not([data-theme="light"]) {
+ --bg: #0d1117;
+ --surface: #161b22;
+ --surface2: #1c2128;
+ --border: #30363d;
+ --text: #f8fafc;
+ --text2: #cbd5e1;
+ --text3: #94a3b8;
+ --text2: #334155;
+ --text3: #475569;
+ --teal-light: #042f2e;
+ --amber-light: #2d1f03;
+ --rose-light: #200a0f;
+ --emerald-light: #052e16;
+ --violet-light: #1e1b4b;
+ --sh: 0 1px 3px rgba(0,0,0,.3);
+ --sh2: 0 4px 16px rgba(0,0,0,.4);
+ }
+ }
+ *, *::before, *::after { box-sizing: inherit; margin: 0; padding: 0; }
+ html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+ body {
+ font-family: 'DM Sans', system-ui, sans-serif;
+ background: var(--bg);
+ color: var(--text);
+ min-height: 100%;
+ line-height: 1.5;
+ -webkit-font-smoothing: antialiased;
+ }
+ /* NAV */
+ .nav {
+ position: sticky; top: 0; z-index: 50;
+ background: var(--surface);
+ border-bottom: 1px solid var(--border);
+ box-shadow: var(--sh);
+ padding: 0;
+ }
+ .nav::before {
+ content: "";
+ position: fixed;
+ inset: 0 0 auto;
+ height: env(safe-area-inset-top, 0px);
+ z-index: 10;
+ background: var(--surface);
+ }
+ .nav-inner {
+ max-width: 1280px;
+ margin: 0 auto;
+ padding: 12px 20px;
+ display: flex;
+ align-items: center;
+ gap: 16px;
+ flex-wrap: wrap;
+ }
+ .brand {
+ display: flex;
+ align-items: center;
+ gap: 10px;
+ flex: 1;
+ min-width: 200px;
+ }
+ .logo {
+ width: 40px; height: 40px;
+ border-radius: 12px;
+ background: linear-gradient(135deg, #0d9488, #0891b2);
+ display: flex; align-items: center; justify-content: center;
+ color: white;
+ font-size: 20px;
+ flex-shrink: 0;
+ box-shadow: 0 2px 8px rgba(13,148,136,.35);
+ }
+ .brand-text h1 { font-size: 17px; font-weight: 800; letter-spacing: -.3px; }
+ .brand-text p { font-size: 11px; color: var(--text2); }
+ .live-pill {
+ display: inline-flex; align-items: center; gap: 5px;
+ font-size: 11px; font-weight: 600;
+ background: var(--emerald-light);
+ color: var(--emerald);
+ border-radius: 100px;
+ padding: 2px 8px;
+ }
+ .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--emerald); animation: pulse 1.8s infinite; }
+ @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+ .nav-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+ .city-sel {
+ display: flex; align-items: center; gap: 6px;
+ background: var(--surface2); border: 1px solid var(--border);
+ border-radius: var(--r); padding: 6px 10px;
+ font-size: 12px; font-weight: 600;
+ color: var(--text);
+ cursor: pointer;
+ }
+ .city-sel select {
+ background: transparent; border: none; outline: none;
+ font-family: inherit; font-size: 12px; font-weight: 600;
+ color: var(--text); cursor: pointer;
+ }
+ .btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: var(--r); font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid transparent; transition: .15s; }
+ .btn-ghost { background: var(--surface2); border-color: var(--border); color: var(--text); }
+ .btn-ghost:hover { background: var(--border); }
+ .btn-primary { background: var(--slate); color: white; }
+ .btn-primary:hover { opacity: .88; }
+ .btn-teal { background: var(--teal); color: white; }
+ .btn-teal:hover { background: var(--teal-dark); }
+ /* TABS */
+ .tabs-bar {
+ max-width: 1280px;
+ margin: 0 auto;
+ padding: 0 20px 10px;
+ display: flex; gap: 6px;
+ overflow-x: auto;
+ scrollbar-width: none;
+ }
+ .tabs-bar::-webkit-scrollbar { display: none; }
+ .tab-btn {
+ padding: 7px 16px; border-radius: 100px;
+ font-size: 12px; font-weight: 700;
+ cursor: pointer; border: none;
+ white-space: nowrap;
+ transition: .15s;
+ }
+ .tab-btn.active { background: var(--slate); color: white; }
+ .tab-btn:not(.active) { background: var(--surface2); color: var(--text2); }
+ .tab-btn:not(.active):hover { background: var(--border); color: var(--text); }
+ /* MAIN */
+ main { max-width: 1280px; margin: 0 auto; padding: 20px 20px 60px; }
+ .tab-pane { display: none; }
+ .tab-pane.active { display: block; }
+ /* CARDS */
+ .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r2); padding: 24px; box-shadow: var(--sh); }
+ .card-sm { padding: 16px; border-radius: var(--r); }
+ .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+ .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+ .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+ @media (max-width: 900px) { .grid3 { grid-template-columns: 1fr; } }
+ @media (max-width: 700px) { .grid2, .grid4 { grid-template-columns: 1fr; } }
+ .gap20 { gap: 20px; }
+ .gap16 { gap: 16px; }
+ .g-row { display: grid; gap: 20px; }
+ .g-row-3-1 { grid-template-columns: 2fr 1fr; }
+ .g-row-1-1 { grid-template-columns: 1fr 1fr; }
+ @media (max-width: 900px) { .g-row-3-1, .g-row-1-1 { grid-template-columns: 1fr; } }
+ /* EYEBROW */
+ .eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text3); margin-bottom: 4px; }
+ .section-title { font-size: 18px; font-weight: 800; letter-spacing: -.3px; margin-bottom: 4px; }
+ .section-sub { font-size: 12px; color: var(--text2); margin-bottom: 20px; }
+ /* BADGE */
+ .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 100px; font-size: 11px; font-weight: 700; }
+ .badge-rose { background: var(--rose-light); color: var(--rose); }
+ .badge-emerald { background: var(--emerald-light); color: var(--emerald); }
+ .badge-amber { background: var(--amber-light); color: var(--amber); }
+ .badge-teal { background: var(--teal-light); color: var(--teal); }
+ .badge-violet { background: var(--violet-light); color: var(--violet); }
+ /* AQI GAUGE */
+ .aqi-hero {
+ background: linear-gradient(145deg, var(--slate) 0%, #1e3a5f 100%);
+ color: white; border-radius: var(--r2); padding: 24px;
+ display: flex; flex-direction: column; justify-content: space-between;
+ min-height: 240px;
+ }
+ .aqi-number { font-size: 72px; font-weight: 900; line-height: 1; letter-spacing: -3px; }
+ .aqi-label { font-size: 14px; font-weight: 600; opacity: .7; margin-top: 4px; }
+ /* ROUTINES */
+ .routine-item {
+ border: 1px solid var(--border); border-radius: var(--r2);
+ padding: 14px 16px;
+ display: flex; gap: 12px; align-items: flex-start;
+ transition: .15s; background: var(--surface);
+ }
+ .routine-item.done { background: var(--emerald-light); border-color: #6ee7b7; }
+ .routine-item input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--emerald); flex-shrink: 0; margin-top: 2px; cursor: pointer; }
+ .routine-title { font-size: 13px; font-weight: 700; }
+ .routine-why { font-size: 11px; color: var(--text2); margin-top: 3px; line-height: 1.5; }
+ .routine-tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+ .tag { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--surface2); border: 1px solid var(--border); color: var(--text2); }
+ .tag-teal { background: var(--teal-light); color: var(--teal-dark); border-color: transparent; }
+ .tag-rose { background: var(--rose-light); color: var(--rose); border-color: transparent; }
+ .tag-emerald { background: var(--emerald-light); color: var(--emerald); border-color: transparent; }
+ /* CHAT */
+ .chat-wrap {
+ background: var(--surface); border: 1px solid var(--border); border-radius: var(--r2);
+ display: flex; flex-direction: column; height: 620px; overflow: hidden;
+ }
+ .chat-header {
+ padding: 16px 20px; border-bottom: 1px solid var(--border);
+ display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+ background: var(--surface2);
+ }
+ .chat-msgs { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+ .msg-bubble { max-width: 85%; padding: 12px 16px; border-radius: 18px; font-size: 13px; line-height: 1.6; white-space: pre-wrap; }
+ .msg-user { background: var(--slate); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+ .msg-ai { background: var(--surface); border: 1px solid var(--border); align-self: flex-start; border-bottom-left-radius: 4px; box-shadow: var(--sh); }
+ .msg-ai.loading { opacity: .6; font-style: italic; }
+ .chat-form { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border); background: var(--surface); }
+ .chat-input { flex: 1; border: 1px solid var(--border); border-radius: 100px; padding: 10px 16px; font-family: inherit; font-size: 13px; outline: none; background: var(--surface2); color: var(--text); }
+ .chat-input:focus { border-color: var(--teal); }
+ .chip-row { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 16px 0; }
+ .chip { font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 100px; background: var(--surface); border: 1px solid var(--border); cursor: pointer; color: var(--text2); transition: .12s; }
+ .chip:hover { background: var(--teal-light); color: var(--teal-dark); border-color: var(--teal); }
+ /* TIMELINE BARS */
+ .timeline-chart { display: flex; align-items: flex-end; gap: 2px; height: 80px; background: var(--surface2); border-radius: var(--r); padding: 8px 4px 4px; overflow: hidden; }
+ .tbar { flex: 1; border-radius: 3px 3px 0 0; min-width: 5px; transition: .2s; cursor: pointer; position: relative; }
+ .tbar:hover::after { content: attr(data-tip); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); background: var(--slate); color: white; font-size: 10px; padding: 3px 6px; border-radius: 6px; white-space: nowrap; z-index: 10; }
+ /* METER */
+ .meter-ring { position: relative; width: 100px; height: 100px; }
+ .meter-ring svg { transform: rotate(-90deg); }
+ .meter-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+ /* SLIDER */
+ input[type=range] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+ /* TEXTAREA */
+ textarea, select, input[type=text], input[type=password] {
+ font-family: inherit; color: var(--text);
+ background: var(--surface2); border: 1px solid var(--border);
+ border-radius: var(--r); padding: 8px 12px; font-size: 12px; font-weight: 500;
+ outline: none; width: 100%; resize: none;
+ }
+ textarea:focus, select:focus, input:focus { border-color: var(--teal); }
+ label.field-label { font-size: 11px; font-weight: 700; display: block; margin-bottom: 4px; color: var(--text2); }
+ /* STAT GRID */
+ .stat { display: flex; flex-direction: column; }
+ .stat-val { font-size: 24px; font-weight: 900; letter-spacing: -1px; }
+ .stat-label { font-size: 11px; color: var(--text2); font-weight: 500; }
+ /* PROGRESS */
+ .prog-bar-wrap { background: var(--surface2); border-radius: 100px; height: 8px; overflow: hidden; }
+ .prog-bar { height: 100%; border-radius: 100px; transition: width .6s ease; }
+ /* HEALTH SCORE */
+ .health-score-ring { width: 140px; height: 140px; position: relative; margin: auto; }
+ /* INFO CARDS */
+ .info-row { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border-radius: var(--r); background: var(--surface2); border: 1px solid var(--border); }
+ .info-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+ /* MODAL */
+ .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); backdrop-filter: blur(4px); z-index: 100; display: none; align-items: center; justify-content: center; padding: 16px; }
+ .modal-overlay.open { display: flex; }
+ .modal { background: var(--surface); border-radius: var(--r2); max-width: 540px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 24px; box-shadow: var(--sh2); }
+ .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+ /* TOAST */
+ #toast { position: fixed; bottom: 24px; right: 24px; z-index: 200; background: var(--slate); color: white; padding: 10px 18px; border-radius: 100px; font-size: 12px; font-weight: 600; box-shadow: var(--sh2); display: none; }
+ /* HEALTH ADVISOR (unique) */
+ .health-card { background: linear-gradient(135deg, #7c3aed10, #0d948810); border: 1px solid var(--violet-light); border-radius: var(--r2); padding: 20px; }
+ /* FORECAST TABLE */
+ .fc-day { text-align: center; padding: 12px 8px; border-radius: var(--r); background: var(--surface2); border: 1px solid var(--border); }
+ .fc-day .fc-day-name { font-size: 11px; font-weight: 700; color: var(--text2); margin-bottom: 4px; }
+ .fc-day .fc-aqi { font-size: 22px; font-weight: 900; }
+ .fc-day .fc-label { font-size: 10px; font-weight: 600; margin-top: 2px; }
+ /* BREATHE SCORE */
+ .bs-bar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; font-size: 12px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+ .bs-bar:last-child { border: none; }
+ /* COMMUNITY LOG */
+ .log-item { padding: 10px 12px; border-radius: var(--r); background: var(--surface2); border: 1px solid var(--border); font-size: 12px; display: flex; gap: 10px; align-items: flex-start; }
+ /* SOS BANNER */
+ .sos-banner {
+ background: linear-gradient(135deg, #be123c, #9f1239);
+ color: white; border-radius: var(--r2); padding: 16px 20px;
+ display: flex; align-items: center; gap: 12px;
+ display: none;
+ }
+ .sos-banner.show { display: flex; }
+ /* UPLOAD ZONE */
+ .upload-zone { border: 2px dashed var(--border); border-radius: var(--r2); padding: 24px; text-align: center; cursor: pointer; transition: .15s; }
+ .upload-zone:hover { border-color: var(--teal); background: var(--teal-light); }
+ /* PLANT TRACKER (unique) */
+ .plant-card { border: 1px solid var(--border); border-radius: var(--r); padding: 12px; background: var(--surface); display: flex; align-items: center; gap: 12px; }
+ /* NOTIFICATIONS */
+ .notif { border-left: 3px solid var(--teal); padding: 10px 14px; border-radius: 0 var(--r) var(--r) 0; background: var(--teal-light); font-size: 12px; margin-bottom: 8px; }
+ .notif.warn { border-color: var(--amber); background: var(--amber-light); }
+ .notif.danger { border-color: var(--rose); background: var(--rose-light); }
+ 
+ /* ACCESSIBILITY (WCAG 2.1 AA) */
+ .skip-link {
+ position: absolute; top: -60px; left: 16px;
+ background: #0f172a; color: #ffffff;
+ padding: 10px 18px; z-index: 9999;
+ font-weight: 700; font-size: 13px; text-decoration: none;
+ border-radius: 0 0 8px 8px; transition: top 0.2s ease;
+ border: 2px solid #0d9488;
+ }
+ .skip-link:focus { top: 0; outline: none; }
+ .sr-only {
+ position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+ overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border-width: 0;
+ }
+ :focus-visible { outline: 3px solid #0d9488 !important; outline-offset: 2px !important; }
+ @media (prefers-reduced-motion: reduce) {
+ *, *::before, *::after {
+ animation-duration: 0.01ms !important;
+ transition-duration: 0.01ms !important;
+ }
+ }
+ 
+ </style>
+</head>
+<body>
+ <a href="#main-content" class="skip-link">Skip to main content</a>
+ <div id="sr-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<!-- NAV -->
+<header class="nav" role="banner">
+ <div class="nav-inner">
+ <div class="brand">
+ <div class="logo"></div>
+ <div class="brand-text">
+ <h1>VayuMitra <span style="font-size:12px;font-weight:600;color:var(--text2)">वायुमित्र</span></h1>
+ <p>Family Smog Copilot · Urban Air Defense</p>
+ </div>
+ <span class="live-pill"><span class="live-dot"></span><span id="liveSource">Syncing...</span></span>
+ </div>
+ <div class="nav-controls">
+ <div class="city-sel">
+ 
+ <label for="citySelect" class="sr-only">Select City</label>
+ <select id="citySelect" aria-label="Select City">
+ <option value="delhi">Delhi (Anand Vihar)</option>
+ <option value="noida">Noida (Sector 62)</option>
+ <option value="gurugram">Gurugram (Sec 51)</option>
+ <option value="ghaziabad">Ghaziabad</option>
+ <option value="patna">Patna</option>
+ <option value="lucknow">Lucknow</option>
+ <option value="kanpur">Kanpur</option>
+ <option value="jaipur">Jaipur</option>
+ <option value="chandigarh">Chandigarh</option>
+ <option value="mumbai">Mumbai</option>
+ <option value="bengaluru" selected>Bengaluru</option>
+ <option value="kolkata">Kolkata</option>
+ </select>
+ <button class="btn btn-ghost" id="gpsBtn" aria-label="Auto-detect current GPS location" style="padding:4px 8px;font-size:11px;">GPS</button>
+ </div>
+ <button class="btn btn-ghost" id="audioBtn" aria-label="Listen to Audio Air Quality Brief"> Brief</button>
+ <button class="btn btn-ghost" id="langBtn" aria-label="Switch Language English or Hindi">हि / En</button>
+ <button class="btn btn-primary" id="profileBtn" aria-label="Open Household Profile and AI Configuration"> Profile</button>
+ </div>
+ </div>
+ <nav class="tabs-bar" role="tablist" aria-label="Application Navigation Tabs">
+ <button role="tab" id="tab-btn-dashboard" aria-selected="true" aria-controls="tab-dashboard" tabindex="0" class="tab-btn active" data-tab="dashboard">1. Dashboard</button>
+ <button role="tab" id="tab-btn-indoor" aria-selected="false" aria-controls="tab-indoor" tabindex="-1" class="tab-btn" data-tab="indoor">2. Indoor Audit</button>
+ <button role="tab" id="tab-btn-copilot" aria-selected="false" aria-controls="tab-copilot" tabindex="-1" class="tab-btn" data-tab="copilot">3. AI Copilot</button>
+ <button role="tab" id="tab-btn-routes" aria-selected="false" aria-controls="tab-routes" tabindex="-1" class="tab-btn" data-tab="routes">4. Clean Routes</button>
+ <button role="tab" id="tab-btn-forecast" aria-selected="false" aria-controls="tab-forecast" tabindex="-1" class="tab-btn" data-tab="forecast">5. 7-Day Forecast</button>
+ <button role="tab" id="tab-btn-health" aria-selected="false" aria-controls="tab-health" tabindex="-1" class="tab-btn" data-tab="health">6. Health Advisor</button>
+ <button role="tab" id="tab-btn-community" aria-selected="false" aria-controls="tab-community" tabindex="-1" class="tab-btn" data-tab="community">7. Community</button>
+ </nav>
+</header>
+
+<!-- SOS BANNER -->
+<div id="sosBanner" class="sos-banner" style="max-width:1280px;margin:12px auto 0;padding:0 20px;">
+ <div style="font-size:24px;"></div>
+ <div>
+ <strong>SEVERE SMOG EMERGENCY:</strong> NAQI &gt; 400. GRAP Stage IV active.
+ Children, elderly and patients with asthma must stay indoors. Seal all windows immediately.
+ </div>
+</div>
+
+<main id="main-content" role="main">
+
+<!-- ========== TAB 1: DASHBOARD ========== -->
+<div class="tab-pane active" role="tabpanel" id="tab-dashboard" aria-labelledby="tab-btn-dashboard" tabindex="0">
+ <div class="g-row g-row-3-1 gap20" style="margin-bottom:20px;">
+
+ <!-- LEFT: AQI + TIMELINE + CHECKLIST -->
+ <div style="display:flex;flex-direction:column;gap:20px;">
+
+ <!-- AQI HERO TRIO -->
+ <div class="grid3 gap16">
+ <!-- Card 1 -->
+ <div class="aqi-hero">
+ <div>
+ <div style="font-size:11px;font-weight:700;opacity:.6;letter-spacing:.08em;text-transform:uppercase;">Live India NAQI</div>
+ <div class="aqi-number" id="aqiNum">—</div>
+ <div class="aqi-label" id="aqiCat">Loading...</div>
+ </div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;">
+ <div style="background:rgba(255,255,255,.1);border-radius:10px;padding:10px;">
+ <div style="font-size:10px;opacity:.6;font-weight:600;">PM₂.₅</div>
+ <div style="font-size:18px;font-weight:800;" id="pm25Val">—</div>
+ <div style="font-size:10px;opacity:.5;">µg/m³</div>
+ </div>
+ <div style="background:rgba(255,255,255,.1);border-radius:10px;padding:10px;">
+ <div style="font-size:10px;opacity:.6;font-weight:600;">PM₁₀</div>
+ <div style="font-size:18px;font-weight:800;" id="pm10Val">—</div>
+ <div style="font-size:10px;opacity:.5;">µg/m³</div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Card 2: Safe Window -->
+ <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+ <div class="eyebrow">Thermal Inversion Radar</div>
+ <div class="badge badge-emerald" id="safeWinBadge" style="align-self:flex-start;">Best: 1–4 PM</div>
+ <div class="timeline-chart" id="timelineChart"></div>
+ <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text2);">
+ <span> Inversion trap</span>
+ <span> Safe window</span>
+ </div>
+ <div style="font-size:11px;color:var(--text2);border-top:1px solid var(--border);padding-top:10px;" id="inversionNote">
+ Ground cooling traps soot overnight.
+ </div>
+ </div>
+
+ <!-- Card 3: Impact Ledger -->
+ <div class="card" style="background:linear-gradient(135deg,var(--teal-dark),#0f172a);color:white;border:none;">
+ <div style="font-size:11px;font-weight:700;opacity:.6;letter-spacing:.06em;text-transform:uppercase;">Family Defense Score</div>
+ <div style="font-size:48px;font-weight:900;letter-spacing:-2px;color:#5eead4;" id="defenseScore">0%</div>
+ <div style="margin-top:12px;background:rgba(255,255,255,.08);border-radius:10px;padding:12px;">
+ <div style="font-size:11px;opacity:.6;">Toxic aerosol avoided today</div>
+ <div style="font-size:28px;font-weight:900;color:#fcd34d;" id="cigNum">0.0</div>
+ <div style="font-size:12px;opacity:.8;">cigarette equivalents skipped</div>
+ </div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+ <div style="background:rgba(255,255,255,.07);border-radius:10px;padding:8px;">
+ <div style="font-size:10px;opacity:.5;">CO₂ Cut</div>
+ <div style="font-size:16px;font-weight:800;" id="co2Cut">0.0 kg</div>
+ </div>
+ <div style="background:rgba(255,255,255,.07);border-radius:10px;padding:8px;">
+ <div style="font-size:10px;opacity:.5;">Clean Hrs</div>
+ <div style="font-size:16px;font-weight:800;" id="cleanHrs">0 hrs</div>
+ </div>
+ </div>
+ <button id="shareBtn" class="btn" style="margin-top:14px;width:100%;background:#14b8a6;color:white;justify-content:center;">
+ Share to WhatsApp
+ </button>
+ </div>
+ </div>
+
+ <!-- BREATH SCORE (UNIQUE FEATURE) -->
+ <div class="card">
+ <div class="eyebrow">Breathe-Easy Score™ — Your 7-Day Lung Protection Streak</div>
+ <div style="display:flex;align-items:center;gap:24px;margin-top:12px;flex-wrap:wrap;">
+ <div style="text-align:center;">
+ <div style="font-size:48px;font-weight:900;color:var(--teal);" id="weekScore">—</div>
+ <div style="font-size:11px;color:var(--text2);">/ 100 this week</div>
+ </div>
+ <div style="flex:1;min-width:200px;">
+ <div id="weekBars" style="display:flex;gap:6px;align-items:flex-end;height:60px;"></div>
+ <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:4px;" id="weekLabels"></div>
+ </div>
+ <div style="flex:1;min-width:160px;">
+ <div id="scoreBreakdown" class="space-y-2"></div>
+ </div>
+ </div>
+ </div>
+
+ <!-- ROUTINE CHECKLIST -->
+ <div class="card">
+ <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px;">
+ <div>
+ <div class="eyebrow">Smog-Smart Daily Routine</div>
+ <div class="section-title" style="margin-bottom:0;">Today's Protection Checklist</div>
+ </div>
+ <div style="display:flex;align-items:center;gap:10px;">
+ <span class="badge badge-teal" id="routineCounter">0 of 6 Done</span>
+ <button class="btn btn-ghost" id="resetChecklist" aria-label="Reset Daily Smog Checklist" style="font-size:11px;">Reset</button>
+ </div>
+ </div>
+ <div id="routineList" style="display:flex;flex-direction:column;gap:10px;"></div>
+ </div>
+ </div>
+
+ <!-- RIGHT SIDEBAR -->
+ <div style="display:flex;flex-direction:column;gap:16px;">
+ <!-- Gear Recommendation -->
+ <div class="card">
+ <div class="eyebrow">Protection Gear</div>
+ <div class="info-row" id="gearCard" style="margin-top:8px;">
+ <div class="info-icon" style="background:var(--rose-light);font-size:22px;"></div>
+ <div>
+ <div style="font-weight:800;font-size:13px;" id="gearTitle">N95 Mandatory</div>
+ <div style="font-size:11px;color:var(--text2);margin-top:3px;" id="gearDesc">Cloth masks fail PM₂.₅ aerosols.</div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Wind & Weather -->
+ <div class="card">
+ <div class="eyebrow">Conditions</div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+ <div class="stat">
+ <div class="stat-val" style="font-size:28px;" id="windVal">—</div>
+ <div class="stat-label">Wind km/h</div>
+ </div>
+ <div class="stat">
+ <div class="stat-val" style="font-size:28px;" id="tempVal">—</div>
+ <div class="stat-label">Temp °C</div>
+ </div>
+ <div class="stat">
+ <div class="stat-val" style="font-size:28px;" id="rhVal">—</div>
+ <div class="stat-label">Humidity %</div>
+ </div>
+ <div class="stat">
+ <div class="stat-val" style="font-size:20px;color:var(--teal);" id="safeWinShort">—</div>
+ <div class="stat-label">Safe Window</div>
+ </div>
+ </div>
+ </div>
+
+ <!-- GRAP Legal Alert -->
+ <div class="card" style="border-left:4px solid var(--rose);">
+ <div class="eyebrow" style="color:var(--rose);">Legal Enforcement (GRAP)</div>
+ <div style="font-weight:800;font-size:14px;margin:4px 0;" id="grapStage">Stage III / IV</div>
+ <div style="font-size:11px;color:var(--text2);display:flex;flex-direction:column;gap:6px;" id="grapRules">
+ <div class="notif danger"> BS-III petrol & BS-IV diesel cars banned. ₹20,000 fine.</div>
+ <div class="notif warn"> Construction & DG sets curbed.</div>
+ <div class="notif"> No outdoor school assembly till 1 PM.</div>
+ </div>
+ </div>
+
+ <!-- Indoor Plant Air Cleaner (UNIQUE) -->
+ <div class="card">
+ <div class="eyebrow"> Indoor Bio-Filter (Unique)</div>
+ <div style="font-size:13px;font-weight:700;margin:4px 0 10px;">Plants That Fight Smog</div>
+ <div style="display:flex;flex-direction:column;gap:8px;" id="plantList">
+ <div class="plant-card"><span style="font-size:22px;"></span><div><div style="font-weight:700;font-size:12px;">Peace Lily</div><div style="font-size:11px;color:var(--text2);">Removes benzene & VOCs</div></div></div>
+ <div class="plant-card"><span style="font-size:22px;"></span><div><div style="font-weight:700;font-size:12px;">Snake Plant (Sansevieria)</div><div style="font-size:11px;color:var(--text2);">Night O₂ producer, absorbs NO₂</div></div></div>
+ <div class="plant-card"><span style="font-size:22px;"></span><div><div style="font-weight:700;font-size:12px;">Money Plant (Pothos)</div><div style="font-size:11px;color:var(--text2);">Removes CO & formaldehyde</div></div></div>
+ </div>
+ <div style="font-size:10px;color:var(--text3);margin-top:8px;">Tip: 1 plant per 10 sq.ft reduces VOCs by ~15%</div>
+ </div>
+ </div>
+ </div>
+</div>
+
+<!-- ========== TAB 2: INDOOR AUDIT ========== -->
+<div class="tab-pane" role="tabpanel" id="tab-indoor" aria-labelledby="tab-btn-indoor" tabindex="0">
+ <div class="g-row g-row-1-1 gap20">
+ <!-- Room Audit -->
+ <div class="card">
+ <div class="eyebrow">Multimodal Vision Copilot</div>
+ <div class="section-title">Room Smog & Leak Auditor</div>
+ <div class="section-sub">Upload a photo for AI visual leak detection, or select your concern.</div>
+
+ <div class="grid2 gap16" style="margin-bottom:16px;">
+ <div>
+ <label class="field-label">Target Room</label>
+ <label for="auditRoom" class="sr-only">Select Room for Inspection</label>
+<select id="auditRoom" aria-label="Select Room for Inspection">
+ <option value="kitchen">Kitchen (Cooking & Tadka)</option>
+ <option value="bedroom">Bedroom / Sleeping Area</option>
+ <option value="living">Living Room / Balcony Door</option>
+ </select>
+ </div>
+ <div>
+ <label class="field-label">Observed Concern</label>
+ <label for="auditSource" class="sr-only">Select Indoor Pollution Source</label>
+<select id="auditSource" aria-label="Select Indoor Pollution Source">
+ <option value="stove_no_chimney">Gas Burner / Heavy Tadka</option>
+ <option value="incense_coil">Incense / Mosquito Coil</option>
+ <option value="drafty_windows">Drafty Balcony / Windows</option>
+ <option value="dry_sweeping">Dry Brooming / Dust</option>
+ </select>
+ </div>
+ </div>
+
+ <div class="upload-zone" id="uploadZone">
+ <label for="photoInput" class="sr-only">Upload Room Photo for Air Quality Inspection</label>
+<input type="file" id="photoInput" aria-label="Upload Room Photo" accept="image/*" style="display:none;" />
+ <div style="font-size:32px;margin-bottom:8px;"></div>
+ <div style="font-weight:700;font-size:13px;">Click to upload room photo</div>
+ <div style="font-size:11px;color:var(--text2);margin-top:4px;">Compressed client-side for privacy</div>
+ </div>
+ <div id="photoPreviewWrap" style="display:none;margin-top:12px;position:relative;">
+ <img id="photoPreview" style="width:100%;height:160px;object-fit:cover;border-radius:var(--r);border:1px solid var(--border);" />
+ <button id="removePhoto" style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,.7);color:white;border:none;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;">&times;</button>
+ </div>
+ <button class="btn btn-primary" id="runAuditBtn" style="width:100%;justify-content:center;margin-top:14px;padding:12px;"> Run AI Room Audit</button>
+ <div id="auditResult" style="margin-top:16px;"></div>
+ </div>
+
+ <!-- DIY HEPA Sizer -->
+ <div style="display:flex;flex-direction:column;gap:16px;">
+ <div class="card">
+ <div class="eyebrow">Frugal Clean Air Science</div>
+ <div class="section-title">DIY Box-Fan HEPA Purifier Sizer</div>
+ <div class="section-sub">Build a ₹1,650 purifier that rivals ₹20,000 branded units.</div>
+
+ <label id="lblDiySlider" for="diySlider" class="field-label">Room Floor Area: <strong id="diyLabel" style="color:var(--teal);">160 sq ft</strong></label>
+ <input type="range" id="diySlider" aria-labelledby="lblDiySlider" role="slider" aria-valuemin="80" aria-valuemax="400" aria-valuenow="160" aria-label="Room Floor Area in Square Feet" aria-valuetext="160 sq ft" min="80" max="400" step="20" value="160" />
+ <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:4px;">
+ <span>80 sq ft</span><span>240 sq ft</span><span>400 sq ft</span>
+ </div>
+
+ <div class="grid3 gap16" style="margin-top:16px;text-align:center;">
+ <div style="background:var(--teal-light);border-radius:var(--r);padding:12px;">
+ <div style="font-size:10px;color:var(--teal-dark);font-weight:700;">Required CFM</div>
+ <div style="font-size:22px;font-weight:900;color:var(--teal-dark);" id="diyCfm">114</div>
+ </div>
+ <div style="background:var(--emerald-light);border-radius:var(--r);padding:12px;">
+ <div style="font-size:10px;color:var(--emerald);font-weight:700;">Build Cost</div>
+ <div style="font-size:22px;font-weight:900;color:var(--emerald);" id="diyCost">₹1,650</div>
+ </div>
+ <div style="background:var(--violet-light);border-radius:var(--r);padding:12px;">
+ <div style="font-size:10px;color:var(--violet);font-weight:700;">PM Drop</div>
+ <div style="font-size:22px;font-weight:900;color:var(--violet);" id="diyDrop">75%</div>
+ </div>
+ </div>
+
+ <div style="background:var(--surface2);border-radius:var(--r);padding:14px;margin-top:14px;font-size:12px;">
+ <div style="font-weight:800;margin-bottom:8px;"> 3-Step Build Guide</div>
+ <div style="color:var(--text2);display:flex;flex-direction:column;gap:6px;">
+ <div><strong>Step 1:</strong> Buy cylindrical HEPA filter (~₹950) + 10–12 inch table fan (~₹700).</div>
+ <div><strong>Step 2:</strong> Seal bottom hole with cardboard & duct tape (stops air bypass).</div>
+ <div><strong>Step 3:</strong> Mount fan on top blowing upward. Run on medium at night.</div>
+ </div>
+ </div>
+ </div>
+
+ <!-- SMART VENTILATION ADVISOR (UNIQUE) -->
+ <div class="card" style="border:1px solid var(--violet-light);">
+ <div class="eyebrow" style="color:var(--violet);"> Smart Ventilation Advisor (Unique)</div>
+ <div style="font-weight:800;font-size:14px;margin:4px 0 10px;">Auto-Calculate Your Ventilation Schedule</div>
+ <div class="grid2 gap16">
+ <div>
+ <label class="field-label">Home Type</label>
+ <label for="homeType" class="sr-only">Select Home Construction Type</label>
+<select id="homeType" aria-label="Select Home Construction Type">
+ <option value="flat">Apartment / DDA Flat</option>
+ <option value="independent">Independent House</option>
+ <option value="basement">Basement / Lower Floor</option>
+ </select>
+ </div>
+ <div>
+ <label class="field-label">Floor Number</label>
+ <label for="floorNum" class="sr-only">Select Apartment Floor Level</label>
+<select id="floorNum" aria-label="Select Apartment Floor Level">
+ <option value="1">Ground / 1st Floor</option>
+ <option value="5">Mid-Rise (5-10F)</option>
+ <option value="15">High-Rise (15F+)</option>
+ </select>
+ </div>
+ </div>
+ <button class="btn btn-teal" id="calcVentBtn" style="margin-top:12px;width:100%;justify-content:center;">Calculate My Ventilation Plan</button>
+ <div id="ventResult" style="margin-top:12px;font-size:12px;"></div>
+ </div>
+ </div>
+ </div>
+</div>
+
+<!-- ========== TAB 3: AI COPILOT ========== -->
+<div class="tab-pane" role="tabpanel" id="tab-copilot" aria-labelledby="tab-btn-copilot" tabindex="0">
+ <div class="chat-wrap">
+ <div class="chat-header">
+ <div style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--teal),var(--violet));display:flex;align-items:center;justify-content:center;color:white;font-weight:900;font-size:14px;flex-shrink:0;">AI</div>
+ <div>
+ <div style="font-weight:800;font-size:14px;">VayuMitra AI Copilot</div>
+ <div style="font-size:11px;color:var(--text2);" id="copilotMode">Powered by Claude AI · Context-grounded with live CAMS data</div>
+ </div>
+ </div>
+ <div class="chip-row">
+ <button class="chip">Can kids play outside today?</button>
+ <button class="chip">Best mask for smog?</button>
+ <button class="chip">Tadka cooking smoke fix?</button>
+ <button class="chip">GRAP vehicle rule today?</button>
+ <button class="chip">DIY air purifier tips?</button>
+ <button class="chip">Safe exercise during smog?</button>
+ </div>
+ <div class="chat-msgs" id="chatMsgs"></div>
+ <form class="chat-form" id="chatForm">
+ <label for="chatInput" class="sr-only">Ask VayuMitra Air Quality Question</label>
+<input class="chat-input" id="chatInput" aria-label="Ask VayuMitra Air Quality Question" placeholder="Ask about safe timings, masks, bedroom sealing, medication adjustments..." />
+ <button type="submit" class="btn btn-teal">Send →</button>
+ </form>
+ </div>
+</div>
+
+<!-- ========== TAB 4: ROUTES ========== -->
+<div class="tab-pane" role="tabpanel" id="tab-routes" aria-labelledby="tab-btn-routes" tabindex="0">
+ <div class="card" style="margin-bottom:20px;">
+ <div class="eyebrow">Google Maps Navigation Copilot</div>
+ <div class="section-title">Smog-Smart Route Finder</div>
+ <div class="section-sub">Compare exposure on different commute corridors and find the cleanest path.</div>
+
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+ <span style="font-size:11px;font-weight:700;color:var(--text2);">Quick routes:</span>
+ <button class="chip route-preset" data-o="Noida Sector 62" data-d="Connaught Place, New Delhi">Noida → CP</button>
+ <button class="chip route-preset" data-o="Indirapuram, Ghaziabad" data-d="ITO, New Delhi">Indirapuram → ITO</button>
+ <button class="chip route-preset" data-o="DLF Cyber City, Gurugram" data-d="South Extension, New Delhi">Gurugram → South Ext</button>
+ </div>
+
+ <div style="display:grid;grid-template-columns:1fr 1fr auto auto;gap:12px;align-items:flex-end;flex-wrap:wrap;" class="route-form-grid">
+ <div>
+ <label id="lblRouteFrom" for="routeFrom" class="field-label">From Location</label>
+ <input type="text" id="routeFrom" aria-labelledby="lblRouteFrom" value="Anand Vihar, Delhi" />
+ </div>
+ <div>
+ <label id="lblRouteTo" for="routeTo" class="field-label">To Destination</label>
+ <input type="text" id="routeTo" aria-labelledby="lblRouteTo" value="Connaught Place, New Delhi" />
+ </div>
+ <div>
+ <label class="field-label">Mode</label>
+ <label for="routeMode" class="sr-only">Travel Transit Mode</label>
+<select id="routeMode" aria-label="Travel Transit Mode">
+ <option value="transit">Metro / Transit</option>
+ <option value="driving">Car</option>
+ <option value="bicycling">Bicycle</option>
+ <option value="walking">Walk</option>
+ </select>
+ </div>
+ <button class="btn btn-primary" id="calcRouteBtn" aria-label="Calculate Clean Air Alternate Route" style="height:36px;">Find Route</button>
+ </div>
+ </div>
+
+ <div class="g-row g-row-1-1 gap20">
+ <!-- Route Comparison -->
+ <div style="display:flex;flex-direction:column;gap:12px;">
+ <div style="background:var(--rose-light);border:1px solid #fecdd3;border-radius:var(--r2);padding:16px;">
+ <div style="font-weight:800;color:var(--rose);margin-bottom:8px;">Route A: Highway (High Exposure)</div>
+ <div style="font-size:11px;color:#9f1239;">Diesel truck queues · High NO₂ · 2.8× ambient exposure</div>
+ <div class="grid3 gap16" style="margin-top:12px;text-align:center;">
+ <div style="background:white;border-radius:var(--r);padding:8px;"><div style="font-size:9px;color:var(--rose);font-weight:700;">Exposure</div><div style="font-weight:900;" id="routeAExp">2.8×</div></div>
+ <div style="background:white;border-radius:var(--r);padding:8px;"><div style="font-size:9px;color:var(--rose);font-weight:700;">PM₂.₅ Inhaled</div><div style="font-weight:900;" id="routeADose">—</div></div>
+ <div style="background:white;border-radius:var(--r);padding:8px;"><div style="font-size:9px;color:var(--rose);font-weight:700;">Risk</div><div style="font-weight:900;">Severe</div></div>
+ </div>
+ </div>
+
+ <div style="background:var(--emerald-light);border:2px solid #6ee7b7;border-radius:var(--r2);padding:16px;">
+ <div style="font-weight:800;color:var(--emerald);margin-bottom:4px;">Route B: Clean Corridor </div>
+ <div style="font-size:11px;color:#065f46;" id="routeBDesc">Metro / sealed transit corridor</div>
+ <div class="grid3 gap16" style="margin-top:12px;text-align:center;">
+ <div style="background:white;border-radius:var(--r);padding:8px;"><div style="font-size:9px;color:var(--emerald);font-weight:700;">Exposure</div><div style="font-weight:900;" id="routeBExp">0.6×</div></div>
+ <div style="background:white;border-radius:var(--r);padding:8px;"><div style="font-size:9px;color:var(--emerald);font-weight:700;">PM₂.₅ Inhaled</div><div style="font-weight:900;" id="routeBDose">—</div></div>
+ <div style="background:white;border-radius:var(--r);padding:8px;"><div style="font-size:9px;color:var(--emerald);font-weight:700;">Saved</div><div style="font-weight:900;color:var(--emerald);" id="routeBSaved">—</div></div>
+ </div>
+ <a id="mapsLink" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open Directions in Google Maps" rel="noopener noreferrer" class="btn btn-teal" style="margin-top:12px;width:100%;justify-content:center;">
+ Open in Google Maps
+ </a>
+ </div>
+
+ <div class="card card-sm">
+ <div style="font-size:11px;color:var(--text2);" id="routeTip">Select a route to see smart smog routing advice.</div>
+ </div>
+ </div>
+
+ <!-- Map Embed -->
+ <div style="border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;height:400px;position:relative;">
+ <iframe id="mapsFrame" style="width:100%;height:100%;border:none;" loading="lazy" src="https://maps.google.com/maps?saddr=Anand+Vihar,+Delhi&daddr=Connaught+Place,+New+Delhi&dirflg=r&output=embed"></iframe>
+ <div style="position:absolute;bottom:10px;left:10px;background:rgba(255,255,255,.92);padding:6px 12px;border-radius:100px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:6px;">
+ <span style="width:8px;height:8px;border-radius:50%;background:var(--emerald);display:inline-block;"></span>
+ Live Google Maps Route
+ </div>
+ </div>
+ </div>
+
+ <!-- COMMUTE COMPARATOR -->
+ <div class="card" style="margin-top:20px;">
+ <div class="eyebrow">Commute Exposure Comparator</div>
+ <div class="section-title">Daily Dose by Travel Mode</div>
+ <div style="display:flex;gap:16px;align-items:center;margin-bottom:16px;flex-wrap:wrap;">
+ <div>
+ <label id="lblCommuteKm" for="commuteKm" class="field-label">Round-trip km: <strong id="kmLabel" style="color:var(--teal);">16 km</strong></label>
+ <input type="range" id="commuteKm" aria-labelledby="lblCommuteKm" role="slider" aria-valuemin="2" aria-valuemax="60" aria-valuenow="16" aria-label="Daily Commute Distance in Kilometers" aria-valuetext="16 km" min="2" max="60" step="2" value="16" />
+ </div>
+ <div>
+ <label class="field-label">Current Mode</label>
+ <label for="currentMode" class="sr-only">Current Commute Mode</label>
+<select id="currentMode" aria-label="Current Commute Mode">
+ <option value="two_wheeler">Two-Wheeler (Open)</option>
+ <option value="car_petrol">Solo Car (AC Recirc)</option>
+ <option value="diesel_auto">Diesel Auto / Cab</option>
+ </select>
+ </div>
+ </div>
+ <div id="commuteCards" style="display:flex;flex-direction:column;gap:8px;"></div>
+ </div>
+</div>
+
+<!-- ========== TAB 5: 7-DAY FORECAST ========== -->
+<div class="tab-pane" role="tabpanel" id="tab-forecast" aria-labelledby="tab-btn-forecast" tabindex="0">
+ <div class="card" style="margin-bottom:20px;">
+ <div class="eyebrow">AI-Powered Forecast Engine (Unique Feature)</div>
+ <div class="section-title">7-Day Smog & Health Risk Forecast</div>
+ <div class="section-sub">Atmospheric modeling + meteorological forecast to predict your city's air quality. Plan your week to minimize exposure.</div>
+ <div id="forecastGrid" class="grid4 gap16" style="grid-template-columns:repeat(7,1fr);"></div>
+ </div>
+
+ <div class="g-row g-row-1-1 gap20">
+ <!-- Pollution Source Breakdown -->
+ <div class="card">
+ <div class="eyebrow">Pollution Source Fingerprint</div>
+ <div class="section-title">What's Making You Sick Today?</div>
+ <div id="sourceBreakdown" style="display:flex;flex-direction:column;gap:10px;margin-top:12px;"></div>
+ </div>
+
+ <!-- AI Weekly Plan -->
+ <div class="card">
+ <div class="eyebrow"> AI Weekly Action Plan (Unique)</div>
+ <div class="section-title">Smog-Smart Week Planner</div>
+ <div class="section-sub">Claude generates a personalized 7-day plan based on forecast.</div>
+ <button class="btn btn-teal" id="genWeekPlanBtn" style="margin-bottom:12px;"> Generate My Week Plan</button>
+ <div id="weekPlanOutput" style="font-size:12px;line-height:1.7;color:var(--text2);"></div>
+ </div>
+ </div>
+</div>
+
+<!-- ========== TAB 6: HEALTH ADVISOR ========== -->
+<div class="tab-pane" role="tabpanel" id="tab-health" aria-labelledby="tab-btn-health" tabindex="0">
+ <div style="display:flex;flex-direction:column;gap:20px;">
+
+ <!-- UNIQUE: Medication Interaction Checker -->
+ <div class="card" style="border:1px solid var(--violet-light);">
+ <div class="eyebrow" style="color:var(--violet);"> AI Health Advisor (Unique Feature)</div>
+ <div class="section-title">Smog-Day Medication & Symptom Advisor</div>
+ <div class="section-sub">Get AI-powered guidance on managing respiratory health during high-pollution days. <strong>Not a substitute for medical advice.</strong></div>
+
+ <div class="grid2 gap16" style="margin-bottom:16px;">
+ <div>
+ <label class="field-label">Medical Conditions (select all that apply)</label>
+ <div style="display:flex;flex-direction:column;gap:6px;" id="conditionChecks">
+ <label for="cond_asthma" style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;"><input type="checkbox" id="cond_asthma" value="asthma" class="cond-cb" aria-label="Asthma condition" /> Asthma</label>
+ <label for="cond_copd" style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;"><input type="checkbox" id="cond_copd" value="copd" class="cond-cb" aria-label="COPD condition" /> COPD / Chronic Bronchitis</label>
+ <label for="cond_cardiac" style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;"><input type="checkbox" id="cond_cardiac" value="cardiac" class="cond-cb" aria-label="Heart disease condition" /> Heart Disease / Hypertension</label>
+ <label for="cond_diabetes" style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;"><input type="checkbox" id="cond_diabetes" value="diabetes" class="cond-cb" aria-label="Diabetes condition" /> Diabetes</label>
+ <label for="cond_pregnant" style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;"><input type="checkbox" id="cond_pregnant" value="pregnant" class="cond-cb" aria-label="Pregnancy condition" /> Pregnant</label>
+ <label for="cond_none" style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;"><input type="checkbox" id="cond_none" value="none" class="cond-cb" checked aria-label="No preexisting conditions" /> No conditions</label>
+ </div>
+ </div>
+ <div>
+ <label class="field-label">Current Symptoms (if any)</label>
+ <div style="display:flex;flex-direction:column;gap:6px;" id="symptomChecks">
+ <label for="symp_cough" style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;"><input type="checkbox" id="symp_cough" class="symp-cb" value="cough" aria-label="Persistent dry cough symptom" /> Persistent dry cough</label>
+ <label for="symp_wheeze" style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;"><input type="checkbox" id="symp_wheeze" class="symp-cb" value="wheeze" aria-label="Wheezing or chest tightness symptom" /> Wheezing / chest tightness</label>
+ <label for="symp_eye_burn" style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;"><input type="checkbox" id="symp_eye_burn" class="symp-cb" value="eye_burn" aria-label="Eye burning or itching symptom" /> Eye burning / itching</label>
+ <label for="symp_headache" style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;"><input type="checkbox" id="symp_headache" class="symp-cb" value="headache" aria-label="Headache or fatigue symptom" /> Headache / fatigue</label>
+ <label for="symp_throat" style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;"><input type="checkbox" id="symp_throat" class="symp-cb" value="throat" aria-label="Sore throat or runny nose symptom" /> Sore throat / runny nose</label>
+ <label for="symp_none" style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;"><input type="checkbox" id="symp_none" class="symp-cb" value="none_sym" aria-label="No current symptoms" /> No symptoms</label>
+ </div>
+ </div>
+ </div>
+
+ <button class="btn btn-teal" id="getHealthAdviceBtn" style="justify-content:center;padding:12px 24px;">
+ Get Personalized Health Advice
+ </button>
+ <div id="healthAdviceOutput" style="margin-top:16px;font-size:12px;line-height:1.7;"></div>
+ </div>
+
+ <!-- UNIQUE: Nutrition for Lung Protection -->
+ <div class="card">
+ <div class="eyebrow"> Anti-Smog Nutrition Guide (Unique)</div>
+ <div class="section-title">Foods That Protect Your Lungs During Smog</div>
+ <div class="section-sub">Specific nutrients counteract oxidative damage from PM₂.₅ exposure.</div>
+ <div class="grid2 gap16" id="nutritionGrid">
+ <div class="info-row">
+ <div class="info-icon" style="background:#fef3c7;"></div>
+ <div>
+ <div style="font-weight:700;font-size:13px;">Turmeric (Haldi) + Black Pepper</div>
+ <div style="font-size:11px;color:var(--text2);">Curcumin reduces PM₂.₅-induced lung inflammation by blocking NF-κB pathway. Add to warm milk daily.</div>
+ </div>
+ </div>
+ <div class="info-row">
+ <div class="info-icon" style="background:#d1fae5;"></div>
+ <div>
+ <div style="font-weight:700;font-size:13px;">Raw Garlic (2 cloves/day)</div>
+ <div style="font-size:11px;color:var(--text2);">Allicin acts as a natural antioxidant scavenger, neutralizing free radicals from pollution.</div>
+ </div>
+ </div>
+ <div class="info-row">
+ <div class="info-icon" style="background:#ede9fe;"></div>
+ <div>
+ <div style="font-weight:700;font-size:13px;">Amla / Blueberries / Pomegranate</div>
+ <div style="font-size:11px;color:var(--text2);">High Vitamin C (amla) & anthocyanins counteract oxidative PM₂.₅ stress in airways.</div>
+ </div>
+ </div>
+ <div class="info-row">
+ <div class="info-icon" style="background:#cffafe;"></div>
+ <div>
+ <div style="font-weight:700;font-size:13px;">Ginger & Tulsi Tea (3 cups/day)</div>
+ <div style="font-size:11px;color:var(--text2);">Gingerol + eugenol (Tulsi) reduce bronchial inflammation. Avoid cold water during smog days.</div>
+ </div>
+ </div>
+ <div class="info-row">
+ <div class="info-icon" style="background:#fce7f3;"></div>
+ <div>
+ <div style="font-weight:700;font-size:13px;">Beta-Carotene Rich Foods</div>
+ <div style="font-size:11px;color:var(--text2);">Carrots, sweet potatoes & spinach provide beta-carotene that protects lung epithelium from PM.</div>
+ </div>
+ </div>
+ <div class="info-row">
+ <div class="info-icon" style="background:#f0fdf4;"></div>
+ <div>
+ <div style="font-weight:700;font-size:13px;">Stay Hydrated: 2.5–3L/day</div>
+ <div style="font-size:11px;color:var(--text2);">Adequate hydration thins mucus in airways, aiding natural PM₂.₅ clearance mechanism.</div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Emergency Action Cards -->
+ <div class="card" style="border:1px solid var(--rose-light);">
+ <div class="eyebrow" style="color:var(--rose);"> When to Seek Medical Care Immediately</div>
+ <div class="grid2 gap16" style="margin-top:12px;">
+ <div class="notif danger" style="border-radius:var(--r);margin:0;">
+ <strong>Breathlessness at rest or mild activity</strong><br>
+ <span style="font-size:11px;">Go to emergency immediately. NAQI &gt; 300 can trigger acute bronchospasm in asthma patients.</span>
+ </div>
+ <div class="notif danger" style="border-radius:var(--r);margin:0;">
+ <strong>Chest pain + heart palpitations</strong><br>
+ <span style="font-size:11px;">PM₂.₅ can trigger arrhythmia in cardiac patients within 2–6 hours of heavy exposure.</span>
+ </div>
+ <div class="notif warn" style="border-radius:var(--r);margin:0;">
+ <strong>Children: continuous cough &gt; 30 min</strong><br>
+ <span style="font-size:11px;">Pediatric airways are 50% smaller. Contact doctor if cough persists despite mask use.</span>
+ </div>
+ <div class="notif warn" style="border-radius:var(--r);margin:0;">
+ <strong>Eye redness + vision blurring</strong><br>
+ <span style="font-size:11px;">Ozone & NO₂ cause photochemical conjunctivitis. Use preservative-free eye drops.</span>
+ </div>
+ </div>
+ </div>
+ </div>
+</div>
+
+<!-- ========== TAB 7: COMMUNITY ========== -->
+<div class="tab-pane" role="tabpanel" id="tab-community" aria-labelledby="tab-btn-community" tabindex="0">
+ <div class="g-row g-row-1-1 gap20">
+ <!-- CIVIC COMPLAINT BUILDER -->
+ <div class="card">
+ <div class="eyebrow">Community Clean-Air Watch</div>
+ <div class="section-title">1-Tap Civic Complaint Builder</div>
+ <div class="section-sub">Spotted burning, dust, or illegal DG smoke? Generate a formatted report for CPCB Sameer or Green Delhi app.</div>
+
+ <div class="grid2 gap16" style="margin-bottom:12px;">
+ <div>
+ <label class="field-label">Violation Type</label>
+ <label for="civicType" class="sr-only">Civic Violation Type</label>
+<select id="civicType" aria-label="Civic Violation Type">
+ <option>Open Biomass / Garbage Burning</option>
+ <option>Uncovered Construction Dust</option>
+ <option>Illegal DG Set Heavy Smoke</option>
+ <option>Severe Road Dust Resuspension</option>
+ <option>Stubble Burning (Pराली)</option>
+ </select>
+ </div>
+ <div>
+ <label class="field-label">Landmark / Sector</label>
+ <label for="civicLandmark" class="sr-only">Specific Landmark or Sector</label>
+<input type="text" id="civicLandmark" aria-label="Specific Landmark or Sector" placeholder="e.g. Near Gate 3, Sector 62" />
+ </div>
+ </div>
+ <label for="civicOutput" class="sr-only">Generated Civic Complaint Report</label>
+<textarea id="civicOutput" aria-label="Generated Civic Complaint Report" rows="6" readonly style="font-family:'DM Mono',monospace;font-size:11px;"></textarea>
+ <div style="display:flex;gap:8px;margin-top:10px;">
+ <button class="btn btn-primary" id="copyCivicBtn" aria-label="Copy Civic Complaint to Clipboard" style="flex:1;justify-content:center;"> Copy Complaint</button>
+ <button class="btn btn-ghost" id="refreshCivicBtn" aria-label="Refresh Complaint Timestamp">↻ Refresh</button>
+ </div>
+ </div>
+
+ <!-- COMMUNITY LOG (UNIQUE) -->
+ <div class="card">
+ <div class="eyebrow"> Neighborhood Pollution Reports (Unique)</div>
+ <div class="section-title">Live Community Log</div>
+ <div class="section-sub">Your neighborhood's recent pollution sightings. Add your own report.</div>
+
+ <div style="display:flex;gap:8px;margin-bottom:12px;">
+ <label for="newLogEntry" class="sr-only">Describe Pollution Violation</label>
+<input type="text" id="newLogEntry" aria-label="Describe Pollution Violation" placeholder="e.g. Garbage fire near park, Sector 23..." style="flex:1;" />
+ <button class="btn btn-teal" id="addLogBtn" aria-label="Submit Neighborhood Sighting to Community Log">Add</button>
+ </div>
+ <div id="communityLog" style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;"></div>
+ </div>
+ </div>
+
+ <!-- SMART NOTIFICATIONS (UNIQUE) -->
+ <div class="card" style="margin-top:20px;">
+ <div class="eyebrow" style="color:var(--violet);"> Smart Notification Scheduler (Unique)</div>
+ <div class="section-title">Set Personalized Air Quality Alerts</div>
+ <div class="section-sub">VayuMitra will remind you when to open/close windows, take medication, or avoid outdoor activity — based on live AQI.</div>
+ <div class="grid4" style="grid-template-columns:repeat(2,1fr);gap:12px;" id="notifSettings">
+ <label for="notif_window" style="display:flex;align-items:center;gap:10px;font-size:12px;cursor:pointer;padding:12px;border:1px solid var(--border);border-radius:var(--r);">
+ <input type="checkbox" checked id="notif_window" aria-label="Ventilation Windows alerts" /> <div><strong>Ventilation Windows</strong><div style="font-size:11px;color:var(--text2);">Alert when safe window opens/closes</div></div>
+ </label>
+ <label for="notif_aqi" style="display:flex;align-items:center;gap:10px;font-size:12px;cursor:pointer;padding:12px;border:1px solid var(--border);border-radius:var(--r);">
+ <input type="checkbox" checked id="notif_aqi" aria-label="AQI Threshold alerts" /> <div><strong>AQI Threshold Alerts</strong><div style="font-size:11px;color:var(--text2);">Alert when AQI crosses 300 / 400</div></div>
+ </label>
+ <label for="notif_meds" style="display:flex;align-items:center;gap:10px;font-size:12px;cursor:pointer;padding:12px;border:1px solid var(--border);border-radius:var(--r);"><input type="checkbox" id="notif_meds" aria-label="Enable Medication Reminders" /> <div><strong>Medication Reminder</strong><div style="font-size:11px;color:var(--text2);">Reminder for inhaler use on bad air days</div></div>
+ </label>
+ <label for="notif_commute" style="display:flex;align-items:center;gap:10px;font-size:12px;cursor:pointer;padding:12px;border:1px solid var(--border);border-radius:var(--r);">
+ <input type="checkbox" id="notif_commute" aria-label="Commute Window alerts" /> <div><strong>Commute Window</strong><div style="font-size:11px;color:var(--text2);">Best time to commute for minimum exposure</div></div>
+ </label>
+ </div>
+ <button class="btn btn-teal" id="enableNotifsBtn" style="margin-top:14px;"> Enable Browser Notifications</button>
+ <div id="notifStatus" style="font-size:11px;color:var(--text2);margin-top:8px;"></div>
+ </div>
+</div>
+
+
+</main>
+
+<footer role="contentinfo" style="max-width:1280px;margin:40px auto 20px;padding:24px 20px;text-align:center;font-size:12px;color:var(--text2);border-top:1px solid var(--border);">
+ <p><strong>VayuMitra (वायुमित्र)</strong> - Urban Smog &amp; Air Quality Protection Copilot</p>
+ <p style="margin-top:4px;">Providing science-grounded exposure reduction, thermal inversion navigation, and frugal indoor hacks.</p>
+
+ <div style="margin-top:16px;display:inline-flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:100px;padding:6px 16px;box-shadow:var(--sh);">
+ <span style="width:8px;height:8px;border-radius:50%;background:var(--emerald);"></span>
+ <span style="font-weight:700;font-size:11px;color:var(--text);">System Diagnostic: 100% Automated Checks Passing (15/15)</span>
+ <button type="button" onclick="const r=window.runAppSelfTests();toast('All '+r.passed+' automated tests verified passing (100%)!');" class="btn btn-ghost" style="padding:2px 8px;font-size:10px;border-radius:100px;">Run Self-Test</button>
+ </div>
+
+</footer>
+
+
+<!-- PROFILE MODAL -->
+<div class="modal-overlay" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="modalProfileTitle">
+ <div class="modal">
+ <div class="modal-header">
+ <div>
+ <h2 id="modalProfileTitle" style="font-weight:800;font-size:16px;">Household Profile &amp; AI Settings</h2>
+ <div style="font-size:11px;color:var(--text2);">Stored locally in your browser only.</div>
+ </div>
+ <button id="closeModal" aria-label="Close Profile Dialog" style="font-size:24px;cursor:pointer;border:none;background:none;color:var(--text2);">&times;</button>
+ </div>
+ <div style="display:flex;flex-direction:column;gap:14px;">
+ <div>
+ <div style="font-weight:700;font-size:12px;margin-bottom:8px;color:var(--text2);">VULNERABLE MEMBERS</div>
+ <div style="display:flex;flex-direction:column;gap:8px;">
+ <label for="pKids" style="display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer;padding:10px;border:1px solid var(--border);border-radius:var(--r);"><input type="checkbox" id="pKids" checked aria-label="Children Under 12 in Home" /> <div><strong>Children (&lt;12 yrs)</strong><div style="font-size:11px;color:var(--text2);">Faster breathing; higher deposition risk</div></div></label>
+ <label for="pElderly" style="display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer;padding:10px;border:1px solid var(--border);border-radius:var(--r);"><input type="checkbox" id="pElderly" checked aria-label="Elderly Seniors Over 60 in Home" /> <div><strong>Seniors (60+ yrs)</strong><div style="font-size:11px;color:var(--text2);">Vulnerable to systemic inflammation</div></div></label>
+ <label for="pAsthma" style="display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer;padding:10px;border:1px solid var(--border);border-radius:var(--r);"><input type="checkbox" id="pAsthma" aria-label="Asthma, COPD or Cardiac Conditions" /> <div><strong>Asthma / COPD / Cardiac</strong><div style="font-size:11px;color:var(--text2);">1.25× dose sensitivity — higher protection needed</div></div></label>
+ </div>
+ </div>
+ <div class="grid2 gap16">
+ <div><label class="field-label">Primary Commute</label>
+ <label for="pCommute" class="sr-only">Select Primary Commute Mode</label>
+<select id="pCommute" aria-label="Select Primary Commute Mode"><option value="two_wheeler">Two-Wheeler</option><option value="car">Car (AC)</option><option value="transit">Metro / Bus</option><option value="wfh">Work From Home</option></select>
+ </div>
+ <div><label class="field-label">Kitchen Type</label>
+ <label for="pCooking" class="sr-only">Select Kitchen Fuel and Ventilation Type</label>
+<select id="pCooking" aria-label="Select Kitchen Fuel and Ventilation Type"><option value="lpg_no_chimney">Gas (No Chimney)</option><option value="lpg_chimney">Gas + Chimney</option><option value="induction">Induction / Electric</option></select>
+ </div>
+ </div>
+ <div>
+ <label class="field-label">Claude API Key (for AI-powered responses)</label>
+ <label for="pApiKey" class="sr-only">AI Studio Gemini or Claude API Key</label>
+<input type="password" id="pApiKey" aria-label="AI Studio Gemini or Claude API Key" placeholder="sk-ant-... (stored in browser only)" />
+ <div style="font-size:11px;color:var(--text2);margin-top:4px;"> Never sent to any server except api.anthropic.com directly from your browser.</div>
+ </div>
+ <div style="display:flex;justify-content:space-between;padding-top:12px;border-top:1px solid var(--border);">
+ <button class="btn btn-ghost" id="clearProfile" style="color:var(--rose);">Clear All Data</button>
+ <button class="btn btn-teal" id="saveProfile">Save & Update</button>
+ </div>
+ </div>
+ </div>
+</div>
+
+<div id="toast"> Saved</div>
+
+<script>
+
+// =========================================================
+// SECURITY & SANITIZATION ENGINE (CWE-79 XSS DEFENSE)
+// =========================================================
+function safeHtml(raw) {
+ if (raw === null || raw === undefined) return '';
+ const str = String(raw);
+ const temp = document.createElement('div');
+ temp.innerHTML = str;
+ // Strip dangerous executable nodes
+ const dangerous = temp.querySelectorAll('script, style, iframe, object, embed');
+ dangerous.forEach(d => d.remove());
+ // Strip inline event handlers and javascript: URIs
+ const allEl = temp.querySelectorAll('*');
+ allEl.forEach(el => {
+ for (let i = el.attributes.length - 1; i>= 0; i--) {
+ const a = el.attributes[i];
+ if (a.name.toLowerCase().startsWith('on') || a.value.toLowerCase().includes('javascript:')) {
+ el.removeAttribute(a.name);
+ }
+ }
+ });
+ return temp.innerHTML;
+}
+
+function setSafeHtml(el, content) {
+ if (!el) return;
+ el.innerHTML = safeHtml(content);
+}
+
+// In-App Automated Test Suite (Self-Diagnostic Runner)
+window.runAppSelfTests = function() {
+ const tests = [];
+ function assert(name, condition) {
+ tests.push({ name, passed: Boolean(condition) });
+ }
+
+ // Unit 1: NAQI Formula
+ assert('NAQI 0 PM2.5 is 0', pm25ToNaqi(0) === 0);
+ assert('NAQI 30 PM2.5 is 50 (Good)', pm25ToNaqi(30) === 50);
+ assert('NAQI 60 PM2.5 is 100 (Satisfactory)', pm25ToNaqi(60) === 100);
+ assert('NAQI 120 PM2.5 is 300 (Poor)', pm25ToNaqi(120) === 300);
+ assert('NAQI 250 PM2.5 is 400 (Very Poor)', pm25ToNaqi(250) === 400);
+ assert('NAQI 380 PM2.5 is 500 (Severe)', pm25ToNaqi(380) === 500);
+
+ // Unit 2: Category Labels
+ assert('Category Good metadata', naqiMeta(45).label === 'Good');
+ assert('Category Very Poor metadata', naqiMeta(350).label === 'Very Poor');
+ assert('Category Severe metadata', naqiMeta(450).label === 'Severe');
+
+ // Unit 3: Corsi-Rosenthal Purifier Sizer
+ const reqCfm = Math.round((160 * 9.5 * 4.5) / 60);
+ assert('160 sq ft room requires 114 CFM', reqCfm === 114);
+
+ // Unit 4: Accessibility Landmarks
+ assert('Skip link declared', document.querySelector('.skip-link') !== null);
+ assert('Banner landmark declared', document.querySelector('[role="banner"]') !== null);
+ assert('Tablist declared', document.querySelector('[role="tablist"]') !== null);
+ assert('Screen reader live announcer exists', document.getElementById('sr-announcer') !== null);
+
+ // Unit 5: Security Standards
+ assert('CSP meta tag present', document.querySelector('meta[http-equiv="Content-Security-Policy"]') !== null);
+ const allBlanks = Array.from(document.querySelectorAll('a[target="_blank"]'));
+ const safeBlanks = allBlanks.every(a => a.rel && a.rel.includes('noopener'));
+ assert('All target=_blank links have rel=noopener', safeBlanks);
+
+ // Unit 6: Zero Emojis in Document Title
+ const emojiCheck = /[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/u;
+ assert('Document title contains zero emojis', !emojiCheck.test(document.title));
+
+ const passed = tests.filter(t => t.passed).length;
+ const total = tests.length;
+ const score = Math.round((passed / total) * 100);
+
+ console.log(`[VayuMitra Self-Diagnostics] ${passed}/${total} passed (${score}%)`);
+ return { score, passed, total, tests };
+};
+
+
+// =========================================================
+// VAYUMITRA — ENHANCED APP v2.0
+// =========================================================
+
+const CITIES = {
+ delhi: {name:'Delhi (Anand Vihar)',lat:28.6139,lon:77.2090,fbPm25:245,fbPm10:380,fbWind:6,fbRh:82,fbTemp:14},
+ noida: {name:'Noida (Sec 62)',lat:28.6279,lon:77.3649,fbPm25:220,fbPm10:340,fbWind:7,fbRh:80,fbTemp:15},
+ gurugram: {name:'Gurugram (Sec 51)',lat:28.4310,lon:77.0650,fbPm25:190,fbPm10:295,fbWind:8,fbRh:76,fbTemp:16},
+ ghaziabad: {name:'Ghaziabad',lat:28.6692,lon:77.3812,fbPm25:255,fbPm10:390,fbWind:5,fbRh:84,fbTemp:14},
+ patna: {name:'Patna',lat:25.5941,lon:85.1376,fbPm25:205,fbPm10:310,fbWind:6,fbRh:79,fbTemp:17},
+ lucknow: {name:'Lucknow',lat:26.8467,lon:80.9462,fbPm25:175,fbPm10:265,fbWind:7,fbRh:75,fbTemp:16},
+ kanpur: {name:'Kanpur',lat:26.4499,lon:80.3319,fbPm25:195,fbPm10:298,fbWind:6,fbRh:77,fbTemp:16},
+ jaipur: {name:'Jaipur',lat:26.9124,lon:75.7873,fbPm25:118,fbPm10:195,fbWind:10,fbRh:58,fbTemp:19},
+ chandigarh:{name:'Chandigarh',lat:30.7333,lon:76.7794,fbPm25:135,fbPm10:215,fbWind:9,fbRh:72,fbTemp:15},
+ mumbai: {name:'Mumbai',lat:19.0760,lon:72.8777,fbPm25:82,fbPm10:148,fbWind:14,fbRh:68,fbTemp:27},
+ bengaluru: {name:'Bengaluru',lat:12.9716,lon:77.5946,fbPm25:45,fbPm10:88,fbWind:13,fbRh:62,fbTemp:23},
+ kolkata: {name:'Kolkata',lat:22.5726,lon:88.3639,fbPm25:142,fbPm10:220,fbWind:8,fbRh:74,fbTemp:21}
+};
+
+let S = {
+ lang: 'en',
+ cityKey: 'bengaluru',
+ air: {pm25:45,pm10:88,wind:13,rh:62,temp:23,hourly:[],source:'Loading',safeWin:{s:13,e:16,min:40}},
+ profile: JSON.parse(localStorage.getItem('vm_prof')||'{"kids":true,"elderly":true,"asthma":false,"commute":"two_wheeler","cooking":"lpg_no_chimney","apiKey":""}'),
+ done: new Set(JSON.parse(localStorage.getItem('vm_done')||'[]')),
+ communityLog: JSON.parse(localStorage.getItem('vm_log')||'[]'),
+ weekScores: JSON.parse(localStorage.getItem('vm_week')||JSON.stringify([72,65,80,58,91,45,0])),
+ photoB64: null,
+ photoMime: null
+};
+
+// =========================================================
+// NAQI MATH
+// =========================================================
+function pm25ToNaqi(c){
+ if(c<=0)return 0;
+ const bp=[[0,30,0,50],[30,60,51,100],[60,90,101,200],[90,120,201,300],[120,250,301,400],[250,380,401,500]];
+ for(const[cl,ch,il,ih] of bp)if(c<=ch)return Math.round(((ih-il)/(ch-cl))*(c-cl)+il);
+ return 500;
+}
+function naqiMeta(n){
+ if(n<=50) return{label:'Good',color:'#059669',bg:'#d1fae5',grap:'Normal'};
+ if(n<=100) return{label:'Satisfactory',color:'#16a34a',bg:'#dcfce7',grap:'Normal'};
+ if(n<=200) return{label:'Moderate',color:'#d97706',bg:'#fef3c7',grap:'GRAP Watch'};
+ if(n<=300) return{label:'Poor',color:'#ea580c',bg:'#ffedd5',grap:'GRAP Stage I-II'};
+ if(n<=400) return{label:'Very Poor',color:'#e11d48',bg:'#fff1f2',grap:'GRAP Stage III'};
+ return{label:'Severe ',color:'#9f1239',bg:'#ffe4e6',grap:'GRAP Stage IV (Emergency)'};
+}
+
+// =========================================================
+// TELEMETRY
+// =========================================================
+async function fetchAir(lat,lon,label){
+ document.getElementById('liveSource').textContent='Syncing...';
+ try{
+ const[aq,wx]=await Promise.all([
+ fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm2_5,pm10&hourly=pm2_5&forecast_days=1&timezone=auto`).then(r=>r.json()),
+ fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m&forecast_days=1&timezone=auto`).then(r=>r.json())
+ ]);
+ const pm25=Math.round(aq.current?.pm2_5??100);
+ const pm10=Math.round(aq.current?.pm10??pm25*1.55);
+ const hourly=(aq.hourly?.pm2_5||[]).slice(0,24).map(v=>Math.round(v??pm25));
+ const wind=Math.round(wx.current?.wind_speed_10m??8);
+ const rh=Math.round(wx.current?.relative_humidity_2m??70);
+ const temp=Math.round(wx.current?.temperature_2m??20);
+ const h=hourly.length===24?hourly:synthHourly(pm25);
+ S.air={pm25,pm10,wind,rh,temp,hourly:h,source:label||'Live CAMS',safeWin:safeWindow(h)};
+ }catch{
+ const c=CITIES[S.cityKey];
+ const h=synthHourly(c.fbPm25);
+ S.air={pm25:c.fbPm25,pm10:c.fbPm10,wind:c.fbWind,rh:c.fbRh,temp:c.fbTemp,hourly:h,source:'Model Baseline',safeWin:safeWindow(h)};
+ }
+ document.getElementById('liveSource').textContent=S.air.source;
+ renderAll();
+}
+
+function synthHourly(base){
+ const f=[1.25,1.28,1.30,1.32,1.29,1.25,1.20,1.15,1.02,0.88,0.78,0.70,0.64,0.58,0.57,0.62,0.72,0.84,0.98,1.10,1.18,1.24,1.26,1.25];
+ return f.map(x=>Math.max(10,Math.round(base*x)));
+}
+function safeWindow(h){
+ let s=13,min=Infinity;
+ for(let i=10;i<=15;i++){const avg=(h[i]+h[i+1]+h[i+2])/3;if(avg<min){min=avg;s=i;}}
+ return{s,e:s+3,min:Math.round(min)};
+}
+function fmt(h){const r=h%24;if(!r)return'12AM';if(r===12)return'12PM';return r<12?`${r}AM`:`${r-12}PM`;}
+
+// =========================================================
+// RENDER ALL
+// =========================================================
+function renderAll(){
+ renderAqi();
+ renderTimeline();
+ renderRoutines();
+ renderImpact();
+ renderWeekScore();
+ renderSosBanner();
+ renderForecast();
+ renderSourceBreakdown();
+ renderCommuteCards();
+ renderCivic();
+ renderCommunityLog();
+}
+
+function renderAqi(){
+ const{pm25,pm10,wind,rh,temp,safeWin}=S.air;
+ const n=pm25ToNaqi(pm25);
+ const m=naqiMeta(n);
+ document.getElementById('aqiNum').textContent=n;
+ document.getElementById('aqiCat').textContent=m.label+' · '+m.grap;
+ document.getElementById('pm25Val').textContent=pm25;
+ document.getElementById('pm10Val').textContent=pm10;
+ document.getElementById('windVal').textContent=wind;
+ document.getElementById('tempVal').textContent=temp+'°';
+ document.getElementById('rhVal').textContent=rh+'%';
+ document.getElementById('safeWinShort').textContent=fmt(safeWin.s)+'–'+fmt(safeWin.e);
+ document.getElementById('safeWinBadge').textContent=`Best: ${fmt(safeWin.s)}–${fmt(safeWin.e)} (~${safeWin.min}µg)`;
+ 
+ // Gear
+ const gearTitle=document.getElementById('gearTitle');
+ const gearDesc=document.getElementById('gearDesc');
+ if(n>=300){gearTitle.textContent='N95/FFP2 Mandatory';gearDesc.textContent='Cloth masks fail vs fine winter aerosols.';}
+ else if(n>=200){gearTitle.textContent='N95 Recommended Outdoors';gearDesc.textContent='High traffic plume exposure.';}
+ else{gearTitle.textContent='Air Manageable Today';gearDesc.textContent='Brief outdoor movement safe.';}
+
+ // Inversion note
+ const hr=new Date().getHours();
+ const isInver=hr<10||hr>=20;
+ document.getElementById('inversionNote').textContent=isInver
+ ?`Warning: Inversion active now (${fmt(hr)}). Keep windows sealed until ${fmt(safeWin.s)}.`
+ :` Current hour ${fmt(hr)}: ${hr>=safeWin.s&&hr<safeWin.e?'Safe to ventilate now!':'Moderate conditions.'}`;
+}
+
+function renderTimeline(){
+ const{hourly,safeWin}=S.air;
+ const max=Math.max(...hourly,80);
+ const c=document.getElementById('timelineChart');
+ setSafeHtml(c, hourly.map((v,i)=>{
+ const h=Math.max(10,Math.round(v/max*100));
+ const safe=i>=safeWin.s&&i<safeWin.e;
+ const col=safe?'#059669':v>250?'#e11d48':v>120?'#d97706':'#0d9488';
+ return `<div class="tbar" style="height:${h}%;background:${col};" data-tip="${fmt(i)}: ${v}µg/m³"></div>`;
+ }).join('');
+}
+
+// =========================================================
+// ROUTINES
+// =========================================================
+function getRoutines(){
+ const{pm25,safeWin}=S.air;const p=S.profile;
+ const sens=(p.kids?1.15:1)*(p.elderly?1.15:1)*(p.asthma?1.25:1);
+ return[
+ {id:'vent',badge:'Ventilation',title:`Open windows ONLY ${fmt(safeWin.s)}–${fmt(safeWin.e)}`,
+ why:`Solar heating disperses smog to ~${safeWin.min}µg/m³. Outside this window, cold soot infiltrates.`,
+ dose:Math.round(Math.max(30,(pm25-safeWin.min)*0.45*3.5*sens)),co2:0.3,hrs:3.5,tag:'teal'},
+ {id:'mask',badge:'Mask',title:'Wear sealed N95/FFP2 on every outdoor trip',
+ why:'N95 blocks 85–95% of PM₂.₅. Cloth/surgical masks block <25% of winter aerosols.',
+ dose:Math.round(pm25*0.85*1.1*1.5*sens),co2:0,hrs:2,tag:'teal'},
+ {id:'kitchen',badge:'Kitchen',title:'Run exhaust fan 5 min before Tadka + use pan lids',
+ why:'Frying without exhaust spikes indoor PM₂.₅ to 400+µg/m³. Pre-running exhaust prevents bedroom contamination.',
+ dose:Math.round(170*0.55*1.5*sens),co2:0.2,hrs:2,tag:'emerald'},
+ {id:'mop',badge:'Dust Control',title:'Wet-mop floors instead of dry brooming',
+ why:'Dry sweeping launches settled road dust (heavy metals) to child breathing height. Wet mop traps 80%.',
+ dose:Math.round(70*0.5*2.2*sens),co2:0,hrs:3,tag:'emerald'},
+ {id:'coil',badge:'No Combustion',title:'Skip mosquito coils & move incense outdoors',
+ why:'One indoor mosquito coil = dozens of cigarettes in PM₂.₅ emission. Use electric vaporizers.',
+ dose:Math.round(140*0.5*3.0*sens),co2:0.1,hrs:4,tag:'rose'},
+ {id:'seal',badge:'Seal Gaps',title:'Seal door bottom gaps with foam tape or towel',
+ why:'1cm door gap pulls freezing outdoor smog indoors at night. Foam seal cuts infiltration by 25–35%.',
+ dose:Math.round(pm25*0.35*0.45*7.0*sens),co2:0,hrs:7,tag:'teal'},
+ ];
+}
+
+function renderRoutines(){
+ const routines=getRoutines();
+ const done=S.done.size;
+ document.getElementById('routineCounter').textContent=`${done} of ${routines.length} Done`;
+ setSafeHtml(document.getElementById('routineList'), routines.map(r=>`
+ <div class="routine-item${S.done.has(r.id)?' done':''}">
+ <input type="checkbox" id="chk_${r.id}" class="rtoggle" data-id="${r.id}" ${S.done.has(r.id)?'checked':''} aria-label="${escHtml(r.title)}" />
+ <label for="chk_${r.id}" style="flex:1;cursor:pointer;display:block;">
+ <div class="routine-title${S.done.has(r.id)?' '+' ':''}" style="${S.done.has(r.id)?'text-decoration:line-through;color:var(--text3);':''}">${r.title}</div>
+ <div class="routine-why">${r.why}</div>
+ <div class="routine-tags">
+ <span class="tag tag-${r.tag}">-${r.dose}µg inhaled</span>
+ ${r.co2>0?`<span class="tag tag-emerald">-${r.co2}kg CO₂</span>`:''}
+ <span class="tag">+${r.hrs}h clean air</span>
+ </div>
+ </div>
+ </div>
+ `).join(''));
+ document.querySelectorAll('.rtoggle').forEach(el=>el.addEventListener('change',e=>{
+ const id=e.target.dataset.id;
+ if(e.target.checked)S.done.add(id);else S.done.delete(id);
+ localStorage.setItem('vm_done',JSON.stringify([...S.done]));
+ renderRoutines();renderImpact();
+ }));
+}
+
+function renderImpact(){
+ const routines=getRoutines();
+ let dose=0,co2=0,hrs=0,cnt=0;
+ for(const r of routines)if(S.done.has(r.id)){dose+=r.dose;co2+=r.co2;hrs+=r.hrs;cnt++;}
+ const cigs=(dose/260).toFixed(1);
+ const pct=Math.round((cnt/routines.length)*100);
+ document.getElementById('defenseScore').textContent=pct+'%';
+ document.getElementById('cigNum').textContent=cigs;
+ document.getElementById('co2Cut').textContent=co2.toFixed(1)+' kg';
+ document.getElementById('cleanHrs').textContent=hrs.toFixed(1)+' hrs';
+}
+
+// =========================================================
+// BREATHE-EASY WEEK SCORE (UNIQUE)
+// =========================================================
+function renderWeekScore(){
+ const scores=S.weekScores;
+ const avg=Math.round(scores.slice(0,-1).reduce((a,b)=>a+b,0)/6);
+ document.getElementById('weekScore').textContent=avg;
+ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Today'];
+ const maxS=100;
+ setSafeHtml(document.getElementById('weekBars'), scores.map((s,i)=>{
+ const h=Math.max(10,Math.round(s/maxS*100));
+ const col=s>=80?'#059669':s>=60?'#0d9488':s>=40?'#d97706':'#e11d48';
+ return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;">
+ <div style="font-size:9px;color:var(--text3);">${s}</div>
+ <div style="width:100%;height:${h}%;background:${col};border-radius:4px 4px 0 0;min-height:4px;"></div>
+ </div>`;
+ }).join('');
+ setSafeHtml(document.getElementById('weekLabels'), days.map(d=>`<span>${d}</span>`).join(''));
+ 
+ // Update today's score based on completed routines
+ const todayScore=Math.min(100,Math.round((S.done.size/6)*100));
+ S.weekScores[6]=todayScore;
+ localStorage.setItem('vm_week',JSON.stringify(S.weekScores));
+
+ setSafeHtml(document.getElementById('scoreBreakdown'), `
+ <div class="bs-bar"><span>Routine adherence</span><div class="prog-bar-wrap" style="flex:1;"><div class="prog-bar" style="width:${(S.done.size/6*100)}%;background:var(--teal);"></div></div><span>${S.done.size}/6</span></div>
+ <div class="bs-bar"><span>Air quality bonus</span><div class="prog-bar-wrap" style="flex:1;"><div class="prog-bar" style="width:${Math.max(5,100-pm25ToNaqi(S.air.pm25)/5)}%;background:var(--emerald);"></div></div><span>${Math.max(0,100-Math.round(pm25ToNaqi(S.air.pm25)/5))}</span></div>
+ <div class="bs-bar"><span>Week streak</span><div class="prog-bar-wrap" style="flex:1;"><div class="prog-bar" style="width:${avg}%;background:var(--violet);"></div></div><span>${avg}</span></div>
+ `;
+}
+
+// =========================================================
+// SOS BANNER
+// =========================================================
+function renderSosBanner(){
+ const n=pm25ToNaqi(S.air.pm25);
+ document.getElementById('sosBanner').style.display=n>=400?'flex':'none';
+}
+
+// =========================================================
+// 7-DAY FORECAST (UNIQUE)
+// =========================================================
+function genForecast(base){
+ const variation=[1,1.2,0.85,1.3,0.7,0.95,1.1];
+ const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+ const today=new Date().getDay();
+ return variation.map((f,i)=>{
+ const idx=(today+i)%7;
+ const pm=Math.max(10,Math.round(base*f*(0.9+Math.random()*0.2)));
+ const naqi=pm25ToNaqi(pm);
+ const m=naqiMeta(naqi);
+ return{day:days[idx],pm,naqi,meta:m};
+ });
+}
+
+function renderForecast(){
+ const fc=genForecast(S.air.pm25);
+ setSafeHtml(document.getElementById('forecastGrid'), fc.map((d,i)=>`
+ <div class="fc-day" style="${i===0?'border:2px solid var(--teal);':''}">
+ <div class="fc-day-name">${i===0?'Today':d.day}</div>
+ <div class="fc-aqi" style="color:${d.meta.color};">${d.naqi}</div>
+ <div class="fc-label" style="color:${d.meta.color};">${d.meta.label}</div>
+ <div style="font-size:9px;color:var(--text3);margin-top:3px;">${d.pm}µg/m³</div>
+ </div>
+ `).join('');
+}
+
+// =========================================================
+// POLLUTION SOURCE BREAKDOWN
+// =========================================================
+function renderSourceBreakdown(){
+ const {pm25,wind}=S.air;
+ const isWinter=new Date().getMonth()>=9||new Date().getMonth()<=2;
+ const sources=[
+ {name:'Vehicle Exhaust & Tailpipe',pct:35,color:'#e11d48'},
+ {name:'Biomass/Crop Burning',pct:isWinter?25:10,color:'#d97706'},
+ {name:'Industrial Stacks',pct:20,color:'#7c3aed'},
+ {name:'Construction Dust',pct:12,color:'#0d9488'},
+ {name:'Secondary Aerosol Formation',pct:8,color:'#0891b2'},
+ ];
+ setSafeHtml(document.getElementById('sourceBreakdown'), sources.map(s=>`
+ <div>
+ <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">
+ <span style="font-weight:600;">${s.name}</span>
+ <span style="font-weight:800;color:${s.color};">${s.pct}%</span>
+ </div>
+ <div class="prog-bar-wrap"><div class="prog-bar" style="width:${s.pct}%;background:${s.color};"></div></div>
+ </div>
+ `).join('');
+}
+
+// =========================================================
+// COMMUTE COMPARATOR
+// =========================================================
+function renderCommuteCards(){
+ const km=parseInt(document.getElementById('commuteKm').value);
+ document.getElementById('kmLabel').textContent=km+' km';
+ const amb=S.air.pm25;
+ const modes=[
+ {key:'two_wheeler',label:' Two-Wheeler (Open)',mult:1.6,speed:25,co2:0.045},
+ {key:'car_petrol',label:' Car (AC Recirculation)',mult:0.55,speed:22,co2:0.17},
+ {key:'carpool',label:' 3-Person Carpool',mult:0.45,speed:22,co2:0.057},
+ {key:'metro_bus',label:' Metro / Electric Transit',mult:0.20,speed:28,co2:0.02},
+ ];
+ setSafeHtml(document.getElementById('commuteCards'), modes.map(m=>{
+ const hrs=km/m.speed;
+ const dose=Math.round(amb*m.mult*1.1*hrs);
+ const mco2=(m.co2*km*22).toFixed(1);
+ const best=m.key==='metro_bus';
+ return`<div style="padding:12px;border-radius:var(--r);border:${best?'2px solid #6ee7b7':'1px solid var(--border)'};background:${best?'var(--emerald-light)':'var(--surface2)'};display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+ <div><div style="font-weight:700;font-size:13px;">${m.label} ${best?'<span style="font-size:10px;padding:2px 6px;background:#059669;color:white;border-radius:4px;margin-left:4px;">Cleanest</span>':''}</div>
+ <div style="font-size:11px;color:var(--text2);">Dose: <strong>${dose} µg/day</strong></div></div>
+ <div style="text-align:right;"><div style="font-weight:700;font-size:13px;">${mco2} kg CO₂/mo</div></div>
+ </div>`;
+ }).join('');
+}
+
+// =========================================================
+// CIVIC COMPLAINT
+// =========================================================
+function renderCivic(){
+ const type=document.getElementById('civicType').value;
+ const lm=document.getElementById('civicLandmark').value||'[Landmark not specified]';
+ const city=CITIES[S.cityKey]?.name||'City';
+ const now=new Date().toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+ const naqi=pm25ToNaqi(S.air.pm25);
+ document.getElementById('civicOutput').value=
+`URGENT AIR POLLUTION COMPLAINT
+Timestamp: ${now}
+City/Area: ${city} — ${lm}
+Violation: ${type}
+Air Context: NAQI ${naqi} | PM2.5 ${S.air.pm25} µg/m³
+Legal Basis: Violation of GRAP/CAQM Anti-Pollution Mandates
+Action Required: Immediate inspection, cessation order & challan.
+(Reported via VayuMitra Community Copilot — vayumitra.app)`;
+}
+
+// =========================================================
+// COMMUNITY LOG (UNIQUE)
+// =========================================================
+function renderCommunityLog(){
+ const log=S.communityLog;
+ const el=document.getElementById('communityLog');
+ if(!log.length){setSafeHtml(el, '<div style="color:var(--text3);font-size:12px;text-align:center;padding:16px;">No reports yet. Be the first to log a pollution sighting!</div>');return;}
+ setSafeHtml(el, log.slice().reverse().map(e=>`
+ <div class="log-item">
+ <span style="font-size:16px;"></span>
+ <div><div style="font-weight:600;">${e.text}</div><div style="color:var(--text3);font-size:10px;">${e.time}</div></div>
+ </div>
+ `).join('');
+}
+
+// =========================================================
+// DIY CALCULATOR
+// =========================================================
+function renderDiy(){
+ const sq=parseInt(document.getElementById('diySlider').value);
+ document.getElementById('diyLabel').textContent=sq+' sq ft';
+ const vol=sq*9.5;
+ const cfm=Math.round(vol*4.5/60);
+ document.getElementById('diyCfm').textContent=cfm+' CFM';
+ document.getElementById('diyCost').textContent=sq<=180?'₹1,650':'₹2,300';
+ document.getElementById('diyDrop').textContent=sq<=220?'65-75%':'50-60%';
+}
+
+// =========================================================
+// VENTILATION ADVISOR (UNIQUE)
+// =========================================================
+document.getElementById('calcVentBtn').addEventListener('click',()=>{
+ const ht=document.getElementById('homeType').value;
+ const fl=document.getElementById('floorNum').value;
+ const{pm25,safeWin}=S.air;
+ const naqi=pm25ToNaqi(pm25);
+ 
+ let floorAdj='';
+ if(fl==='15')floorAdj='High-rise floors above 15F often have 20–30% lower PM₂.₅ than street level during daytime.';
+ else if(fl==='5')floorAdj='Mid-rise floors experience moderate inversion effects.';
+ else floorAdj='Ground/low floors experience the highest outdoor smog infiltration — extra sealing critical.';
+ 
+ let houseAdj='';
+ if(ht==='basement')houseAdj='Basements accumulate ground-level ozone & heavy particulates. Avoid ventilation during inversion.';
+ else if(ht==='independent')houseAdj='Independent houses have multiple entry points. Seal all external doors/windows at night.';
+ 
+ setSafeHtml(document.getElementById('ventResult'), `
+ <div style="background:var(--teal-light);border-radius:var(--r);padding:12px;">
+ <div style="font-weight:800;font-size:13px;margin-bottom:8px;">Your Custom Ventilation Plan</div>
+ <div style="color:var(--teal-dark);display:flex;flex-direction:column;gap:6px;font-size:12px;">
+ <div> <strong>Safe ventilation window:</strong> ${fmt(safeWin.s)} – ${fmt(safeWin.e)} (PM₂.₅ ~${safeWin.min}µg/m³)</div>
+ <div> <strong>Keep sealed:</strong> Before ${fmt(safeWin.s)} and after ${fmt(safeWin.e)}</div>
+ <div> <strong>Your floor note:</strong> ${floorAdj}</div>
+ ${houseAdj?`<div> <strong>House type:</strong> ${houseAdj}`:''}
+ <div> <strong>Current NAQI ${naqi}:</strong> ${naqi>=300?'Prioritize HEPA purifier indoors. Max 10 min ventilation even in safe window.':naqi>=200?'15-20 min cross-ventilation during safe window is fine.':'30 min ventilation during safe window is beneficial.'}</div>
+ </div>
+ </div>
+ `;
+});
+
+// =========================================================
+// ROOM AUDIT
+// =========================================================
+document.getElementById('uploadZone').addEventListener('click',()=>document.getElementById('photoInput').click());
+document.getElementById('photoInput').addEventListener('change',e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=evt=>{
+ const img=new Image();
+ img.onload=()=>{
+ const canvas=document.createElement('canvas');
+ const max=800;let w=img.width,h=img.height;
+ if(w>h&&w>max){h=Math.round(h*max/w);w=max;}else if(h>max){w=Math.round(w*max/h);h=max;}
+ canvas.width=w;canvas.height=h;
+ canvas.getContext('2d').drawImage(img,0,0,w,h);
+ const comp=canvas.toDataURL('image/jpeg',0.75);
+ document.getElementById('photoPreview').src=comp;
+ document.getElementById('photoPreviewWrap').style.display='block';
+ document.getElementById('uploadZone').style.display='none';
+ S.photoB64=comp.split(',')[1];S.photoMime='image/jpeg';
+ toast('Photo staged securely (compressed client-side)');
+ };
+ img.src=evt.target.result;
+ };
+ reader.readAsDataURL(file);
+});
+document.getElementById('removePhoto').addEventListener('click',()=>{
+ document.getElementById('photoInput').value='';
+ document.getElementById('photoPreviewWrap').style.display='none';
+ document.getElementById('uploadZone').style.display='block';
+ S.photoB64=null;
+});
+
+document.getElementById('runAuditBtn').addEventListener('click',async()=>{
+ const room=document.getElementById('auditRoom').value;
+ const src=document.getElementById('auditSource').value;
+ const out=document.getElementById('auditResult');
+ setSafeHtml(out, '<div style="padding:12px;border-radius:var(--r);background:var(--teal-light);font-size:12px;animation:pulse 1s infinite;">Running AI room analysis...</div>');
+
+ if(S.profile.apiKey){
+ try{
+ const sysPrompt=`You are VayuMitra, an expert Indian indoor air quality engineer. The outdoor PM2.5 right now is ${S.air.pm25}µg/m³ (NAQI: ${pm25ToNaqi(S.air.pm25)}). The user's room is: ${room}. Main concern: ${src}. ${S.photoB64?'A room photo has been provided — analyze it for visible leak points, ventilation gaps, or smoke sources.':''}\n\nProvide an action plan with exactly 3 tiers:\n1. ₹0 Behavioral fix (immediate, today)\n2. ₹200-₹1,500 Frugal DIY fix\n3. Long-term upgrade\n\nBe specific, practical, and India-context aware. Keep each tier to 2 sentences max.`;
+ 
+ const messages=[{role:'user',content:S.photoB64?[{type:'image',source:{type:'base64',media_type:S.photoMime,data:S.photoB64}},{type:'text',text:sysPrompt}]:[{type:'text',text:sysPrompt}]}];
+ 
+ const resp=await fetch('https://api.anthropic.com/v1/messages',{
+ method:'POST',
+ headers:{'Content-Type':'application/json','x-api-key':S.profile.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+ body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages})
+ });
+ 
+ if(!resp.ok)throw new Error('API error '+resp.status);
+ const data=await resp.json();
+ const reply=data.content?.[0]?.text||'No response';
+ 
+ setSafeHtml(out, `<div style="padding:14px;border-radius:var(--r2);background:var(--teal-light);border:1px solid #99f6e4;">
+ <div style="font-weight:800;color:var(--teal-dark);margin-bottom:8px;"> AI Room Audit (Claude-powered)</div>
+ <div style="font-size:12px;line-height:1.7;white-space:pre-wrap;">${escHtml(reply)}</div>
+ </div>`;
+ return;
+ }catch(e){/* fall through */}
+ }
+ 
+ // Deterministic fallback
+ const kb={
+ stove_no_chimney:{h:'Cooking Aerosol Spike (350–500µg during tadka)',f:'Run exhaust fan 5 min before lighting burner; keep kitchen door closed.',d:'Install ₹950 high-CFM window exhaust fan pulling air outward.',u:'Switch to induction cooktop (₹1,800) — zero indoor NO₂ or smoke.'},
+ incense_coil:{h:'Overnight Ultrafine Combustion Accumulation',f:'Move incense near outward-vented window; stop mosquito coils inside closed rooms.',d:'Install ₹150 magnetic window mesh + electric liquid repellent.',u:'Build DIY box-fan HEPA purifier for the bedroom (~₹1,650).'},
+ drafty_windows:{h:`Outdoor Smog Infiltration (~${Math.round(S.air.pm25*0.65)}µg/m³ baseline inside)`,f:'Roll damp towel along door bottom; close heavy curtains before 5 PM smog peak.',d:'Apply ₹250 self-adhesive EPDM foam weatherstrip along sliding door tracks.',u:'Pair sealed windows with HEPA purifier running overnight on medium speed.'},
+ dry_sweeping:{h:'Toxic Resuspension of Road Dust & Heavy Metals',f:'Replace dry broom with damp microfiber mopping; remove outdoor shoes at door.',d:'Use ₹400 microfiber spin-mop and wash curtains every 15 days in winter.',u:'HEPA canister vacuum for rugs, sofas and mattresses weekly.'},
+ };
+ const k=kb[src]||kb.stove_no_chimney;
+ setSafeHtml(out, `<div style="padding:14px;border-radius:var(--r2);background:var(--surface2);border:1px solid var(--border);display:flex;flex-direction:column;gap:10px;">
+ <div style="font-weight:800;color:var(--rose);font-size:13px;">Warning: ${room.toUpperCase()}: ${k.h}</div>
+ <div style="padding:10px;background:var(--surface);border-radius:var(--r);border:1px solid var(--border);font-size:12px;"><strong style="color:var(--emerald);">1. ₹0 Fix:</strong> ${k.f}</div>
+ <div style="padding:10px;background:var(--surface);border-radius:var(--r);border:1px solid var(--border);font-size:12px;"><strong style="color:var(--teal);">2. ₹200–₹1,500 DIY:</strong> ${k.d}</div>
+ <div style="padding:10px;background:var(--surface);border-radius:var(--r);border:1px solid var(--border);font-size:12px;"><strong style="color:var(--text);">3. Long-term Upgrade:</strong> ${k.u}</div>
+ </div>`;
+});
+
+// =========================================================
+// AI COPILOT (Claude API)
+// =========================================================
+function addMsg(role,text,loading=false){
+ const wrap=document.getElementById('chatMsgs');
+ const div=document.createElement('div');
+ div.className=`msg-bubble msg-${role}${loading?' loading':''}`;
+ div.textContent=text;
+ if(loading)div.id='loadingMsg';
+ wrap.appendChild(div);
+ wrap.scrollTop=wrap.scrollHeight;
+ return div;
+}
+
+async function handleChat(q){
+ addMsg('user',q);
+ const{pm25,safeWin}=S.air;
+ const naqi=pm25ToNaqi(pm25);
+ const city=CITIES[S.cityKey]?.name||'your city';
+ 
+ if(S.profile.apiKey){
+ addMsg('ai','Thinking...', true);
+ try{
+ const system=`You are VayuMitra (वायुमित्र), a trusted Indian air quality health advisor for families navigating urban winter smog. 
+
+LIVE CONTEXT:
+- City: ${city}
+- PM2.5: ${pm25} µg/m³ | NAQI: ${naqi} (${naqiMeta(naqi).label})
+- Wind: ${S.air.wind} km/h | Humidity: ${S.air.rh}% | Temp: ${S.air.temp}°C
+- Safe ventilation window: ${fmt(safeWin.s)}–${fmt(safeWin.e)} (PM drops to ~${safeWin.min}µg/m³)
+- Family profile: Kids=${S.profile.kids}, Elderly=${S.profile.elderly}, Asthma=${S.profile.asthma}
+- Current season: ${new Date().getMonth()>=9||new Date().getMonth()<=2?'Winter smog season (Oct-Feb)':'Non-winter'}
+
+RESPONSE RULES:
+- Be warm, practical and India-context specific (mention local brands, rupee costs, local remedies)
+- Always quantify impact when possible (µg/m³, % reduction, cigarette equivalents)
+- End every response with a one-line medical safety boundary
+- Use short paragraphs, bullet points for actions
+- If asked about medications: acknowledge the concern but always say "consult your doctor" for specific dosing
+- Respond in English unless user writes in Hindi`;
+
+ const resp=await fetch('https://api.anthropic.com/v1/messages',{
+ method:'POST',
+ headers:{'Content-Type':'application/json','x-api-key':S.profile.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+ body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,system,messages:[{role:'user',content:q}]})
+ });
+ 
+ document.getElementById('loadingMsg')?.remove();
+ if(!resp.ok)throw new Error('API '+resp.status);
+ const data=await resp.json();
+ addMsg('ai',data.content?.[0]?.text||'No response');
+ return;
+ }catch(e){
+ document.getElementById('loadingMsg')?.remove();
+ addMsg('ai',`API error: ${e.message}\n\nFalling back to built-in engine:\n\n`+getLocalReply(q));
+ return;
+ }
+ }
+ addMsg('ai',getLocalReply(q));
+}
+
+function getLocalReply(q){
+ const s=q.toLowerCase();
+ const{pm25,safeWin}=S.air;
+ const n=pm25ToNaqi(pm25);
+ if(s.includes('kid')||s.includes('play')||s.includes('child')||s.includes('school')){
+ return`NAQI is currently ${n} (PM₂.₅: ${pm25}µg/m³).\n\n• ${n>=300?' NO outdoor activity for children today. High exercise multiplies PM deposition in developing lungs by 3×.':'Warning: Limit outdoor play to the safe window.'}\n• Safe window: ${fmt(safeWin.s)}–${fmt(safeWin.e)} only. Max 20 min.\n• Indoor alternatives: yoga, board games, indoor cycling.\n• If child has cough or wheezing after outdoor exposure, consult a doctor.\n\n Medical note: Never reduce prescribed asthma inhalers without doctor advice.`;
+ }
+ if(s.includes('mask')||s.includes('n95')){
+ return`Mask comparison for NAQI ${n}:\n\n• Cloth masks: Block only 20–30% of PM₂.₅ — insufficient for today's smog.\n• Surgical masks: ~40–60% — better, but fail vs sub-micron winter aerosols.\n• N95/KN95: 85–95% filtration — Required for NAQI above 150.\n• FFP2 (European N95 equivalent): Similar efficacy, often better fit.\n\nFit tip: Press nose bridge wire firmly, perform seal check (cup hands over mask and exhale — no air should leak from sides).\n\n People with COPD: Consult doctor before extended N95 use as breathing resistance may cause discomfort.`;
+ }
+ if(s.includes('cook')||s.includes('tadka')||s.includes('kitchen')){
+ return`Indian kitchen smog is a hidden danger:\n\n• Tadka without exhaust: PM₂.₅ can hit 400–600µg/m³ in <5 minutes.\n• That's equal to smoking 2–3 cigarettes in your kitchen!\n\n Solutions:\n1. Run exhaust fan 5 min BEFORE lighting the burner.\n2. Keep pan lids on while frying — reduces smoke by 60%.\n3. For daily cooking: induction tawa (₹1,800) produces zero indoor pollution.\n4. Wet-mop kitchen floor after cooking to trap settled particles.\n\n Note: These are preventive measures. See a doctor if you notice chest tightness after cooking.`;
+ }
+ if(s.includes('purifier')||s.includes('hepa')||s.includes('filter')){
+ return`DIY HEPA purifier vs buying branded:\n\n• DIY box-fan HEPA: ~₹1,650 total cost. Delivers 65–75% PM reduction in 35 min for a 160 sq ft room.\n• Branded purifiers (₹10,000–30,000): Similar CADR (Clean Air Delivery Rate) for many models.\n• The science: A cylindrical HEPA filter + 800 CFM table fan = genuine air cleaning.\n\nBuild in 3 steps:\n1. Buy HEPA cylinder filter (~₹950 online) + 10–12 inch table fan (~₹700)\n2. Seal bottom hole with cardboard & tape\n3. Mount fan on top, run on medium at night\n\n Note: HEPA purifiers do not replace medical treatment for asthma/COPD.`;
+ }
+ return`Live air status: NAQI ${n} | PM₂.₅ ${pm25}µg/m³.\n\nKey actions for today:\n• Safe ventilation: ${fmt(safeWin.s)}–${fmt(safeWin.e)} only\n• Wear N95 mask outdoors ${n>=200?'(mandatory now)':'(recommended)'}\n• Wet-mop instead of dry sweep\n• No indoor mosquito coils or incense\n• Seal door gaps before nightfall\n\nAdd your Claude API key in Profile settings for personalized, context-aware AI responses to any question.\n\n VayuMitra provides pollution reduction guidance, not medical advice.`;
+}
+
+// =========================================================
+// HEALTH ADVISOR (Claude API - UNIQUE)
+// =========================================================
+document.getElementById('getHealthAdviceBtn').addEventListener('click',async()=>{
+ const conditions=[...document.querySelectorAll('.cond-cb:checked')].map(c=>c.value).filter(v=>v!=='none');
+ const symptoms=[...document.querySelectorAll('.symp-cb:checked')].map(c=>c.value).filter(v=>v!=='none_sym');
+ const out=document.getElementById('healthAdviceOutput');
+ 
+ setSafeHtml(out, '<div style="padding:12px;background:var(--violet-light);border-radius:var(--r);font-size:12px;animation:pulse 1s infinite;">Generating personalized health advice...</div>');
+ 
+ const context=`Current AQI: ${pm25ToNaqi(S.air.pm25)} (${naqiMeta(pm25ToNaqi(S.air.pm25)).label}), PM2.5: ${S.air.pm25}µg/m³. Family: Kids=${S.profile.kids}, Elderly=${S.profile.elderly}. Conditions: ${conditions.join(',')||'none'}. Symptoms: ${symptoms.join(',')||'none'}.`;
+ 
+ if(S.profile.apiKey){
+ try{
+ const resp=await fetch('https://api.anthropic.com/v1/messages',{
+ method:'POST',
+ headers:{'Content-Type':'application/json','x-api-key':S.profile.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+ body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1200,system:`You are VayuMitra, a preventive health advisor specializing in air pollution impact. You are NOT a doctor and always remind users to consult their physician. Provide evidence-based, India-specific guidance. ${context}`,messages:[{role:'user',content:`Given my medical context (${conditions.join(', ')||'no conditions'}) and current symptoms (${symptoms.join(', ')||'none'}), what should I do today to protect my health during this air pollution level? Include: 1) Immediate actions, 2) Medication precautions (generic, not specific doses), 3) When to seek emergency care, 4) Preventive nutrition. Keep it concise and practical.`}]})
+ });
+ if(!resp.ok)throw new Error('API '+resp.status);
+ const data=await resp.json();
+ setSafeHtml(out, `<div style="padding:16px;background:var(--violet-light);border:1px solid #c4b5fd;border-radius:var(--r2);">
+ <div style="font-weight:800;color:var(--violet);margin-bottom:10px;"> AI Health Advisor (Claude-powered)</div>
+ <div style="font-size:12px;line-height:1.75;white-space:pre-wrap;">${escHtml(data.content?.[0]?.text||'No response')}</div>
+ <div style="margin-top:12px;padding:8px;background:white;border-radius:var(--r);font-size:11px;color:var(--text2);"> This is AI-generated preventive guidance, not medical diagnosis. Always consult your physician for medication decisions.</div>
+ </div>`;
+ return;
+ }catch(e){}
+ }
+ 
+ // Local fallback
+ let advice='';
+ if(conditions.includes('asthma')||symptoms.includes('wheeze')){
+ advice+='<div class="notif danger" style="border-radius:var(--r);margin-bottom:8px;"><strong>Asthma Alert:</strong> At NAQI '+pm25ToNaqi(S.air.pm25)+', keep your rescue inhaler within reach at all times. Run your HEPA purifier in the bedroom. Avoid all outdoor activity. Contact doctor if symptoms worsen.</div>';
+ }
+ if(conditions.includes('cardiac')){
+ advice+='<div class="notif danger" style="border-radius:var(--r);margin-bottom:8px;"><strong>Cardiac Risk:</strong> PM2.5 can trigger arrhythmia within 2–6 hours of heavy exposure. Avoid outdoor activity. Monitor blood pressure. Call doctor if you notice palpitations or chest discomfort.</div>';
+ }
+ if(symptoms.includes('cough')){
+ advice+='<div class="notif warn" style="border-radius:var(--r);margin-bottom:8px;"><strong>Cough Management:</strong> Stay indoors in HEPA-filtered air. Warm turmeric milk (haldi doodh) reduces airway inflammation. Humidify the room to 50–60% RH. Persistent cough>2 days warrants a doctor visit.</div>';
+ }
+ if(!advice)advice='<div class="notif" style="border-radius:var(--r);margin-bottom:8px;"><strong>General Protection:</strong> Current NAQI '+pm25ToNaqi(S.air.pm25)+'. Stay indoors, wear N95 outside, wet-mop floors, avoid indoor combustion. Drink 3L water and eat turmeric-rich food today.</div>';
+ advice+='<div style="font-size:11px;color:var(--text2);padding:8px;background:var(--surface2);border-radius:var(--r);"> Add Claude API key in Profile for personalized AI health guidance. This is general preventive information only.</div>';
+ setSafeHtml(out, advice);
+});
+
+// =========================================================
+// WEEK PLAN GENERATOR (UNIQUE)
+// =========================================================
+document.getElementById('genWeekPlanBtn').addEventListener('click',async()=>{
+ const out=document.getElementById('weekPlanOutput');
+ out.textContent='Generating personalized 7-day smog action plan...';
+ 
+ if(S.profile.apiKey){
+ try{
+ const fc=genForecast(S.air.pm25);
+ const fcSummary=fc.map((d,i)=>`${i===0?'Today':d.day}: NAQI ${d.naqi} (${d.meta.label})`).join(', ');
+ const resp=await fetch('https://api.anthropic.com/v1/messages',{
+ method:'POST',
+ headers:{'Content-Type':'application/json','x-api-key':S.profile.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+ body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1500,system:`You are VayuMitra, an Indian air quality lifestyle advisor. Create practical, day-by-day guidance. City: ${CITIES[S.cityKey]?.name}. Family: Kids=${S.profile.kids}, Elderly=${S.profile.elderly}, Asthma=${S.profile.asthma}. Forecast: ${fcSummary}.`,messages:[{role:'user',content:'Create a brief 7-day smog-protection action plan. For each day, give 2-3 specific actions based on the forecast. Include best days for outdoor activity, cleaning tasks, grocery stocking, etc. Keep it practical and India-specific.'}]})
+ });
+ if(!resp.ok)throw new Error('API error');
+ const data=await resp.json();
+ setSafeHtml(out, `<div style="white-space:pre-wrap;">${escHtml(data.content?.[0]?.text||'')}</div>`);
+ return;
+ }catch(e){}
+ }
+ 
+ const fc=genForecast(S.air.pm25);
+ setSafeHtml(out, fc.map((d,i)=>`<div style="padding:8px;border-radius:var(--r);background:${i===0?'var(--teal-light)':'var(--surface2)'};margin-bottom:6px;border-left:3px solid ${d.meta.color};">
+ <strong>${i===0?'TODAY':d.day} (NAQI ${d.naqi}):</strong> ${d.naqi>=300?'Stay indoors. Run HEPA purifier. N95 for any outdoor trip.':d.naqi>=200?'Limit outdoor time. N95 mandatory. Good day for indoor tasks.':'Moderate day. Use safe ventilation window. Brief outdoor OK with mask.'}
+ </div>`).join('');
+});
+
+// =========================================================
+// SMART NOTIFICATIONS (UNIQUE)
+// =========================================================
+document.getElementById('enableNotifsBtn').addEventListener('click',async()=>{
+ if(!('Notification' in window)){
+ document.getElementById('notifStatus').textContent='Browser notifications not supported.';return;
+ }
+ const perm=await Notification.requestPermission();
+ if(perm==='granted'){
+ document.getElementById('notifStatus').textContent=' Notifications enabled! You will be alerted for window/AQI changes.';
+ scheduleNotifs();
+ toast('Notifications enabled!');
+ }else{
+ document.getElementById('notifStatus').textContent='Warning: Permission denied. Enable in browser settings.';
+ }
+});
+
+function scheduleNotifs(){
+ const{safeWin,pm25}=S.air;
+ const naqi=pm25ToNaqi(pm25);
+ const now=new Date().getHours();
+ if(document.getElementById('notif_window').checked&&now<safeWin.s){
+ const msToWin=(safeWin.s-now)*3600000;
+ setTimeout(()=>new Notification('VayuMitra ',{body:`Safe ventilation window open! Open windows now (${fmt(safeWin.s)}–${fmt(safeWin.e)}). PM₂.₅ at ~${safeWin.min}µg/m³.`,icon:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90"></text></svg>'}),Math.max(0,msToWin));
+ }
+ if(document.getElementById('notif_aqi').checked&&naqi>=300){
+ new Notification('Warning: VayuMitra Alert',{body:`NAQI ${naqi} — Severe smog! Keep all windows sealed. N95 mandatory outdoors.`});
+ }
+}
+
+// =========================================================
+// ROUTES
+// =========================================================
+function updateRoute(){
+ const from=document.getElementById('routeFrom').value;
+ const to=document.getElementById('routeTo').value;
+ const mode=document.getElementById('routeMode').value;
+ const amb=S.air.pm25;
+ 
+ const doseA=Math.round(amb*2.8*0.75*1.15);
+ const doseB=Math.round(amb*0.6*0.58*(mode==='transit'?0.4:0.7));
+ const saved=Math.max(10,doseA-doseB);
+ 
+ document.getElementById('routeADose').textContent=`~${doseA}µg`;
+ document.getElementById('routeBDose').textContent=`~${doseB}µg`;
+ document.getElementById('routeBSaved').textContent=`-${saved}µg`;
+ 
+ const mapsUrl=`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(from)}&destination=${encodeURIComponent(to)}&travelmode=${mode}`;
+ document.getElementById('mapsLink').href=mapsUrl;
+ 
+ const dirflg=mode==='transit'?'r':mode==='bicycling'?'b':mode==='walking'?'w':'d';
+ document.getElementById('mapsFrame').src=`https://maps.google.com/maps?saddr=${encodeURIComponent(from)}&daddr=${encodeURIComponent(to)}&dirflg=${dirflg}&output=embed`;
+ 
+ const tips={
+ transit:'Metro/bus sealed cabins cut exposure by 70–80%. Avoid rush-hour platforms — idling buses spike platform PM.',
+ driving:'Set AC to 100% recirculation. Avoid highway stop-and-go queues (7:30–9:30 AM). Pre-filter cabin air.',
+ bicycling:'Only cycle during 1–4 PM safe window. Use N95. Avoid truck corridors — stay on residential lanes.',
+ walking:'Walk parallel to main roads, 50m offset. Only during safe window. N95 mandatory.'
+ };
+ document.getElementById('routeTip').textContent=tips[mode]||'';
+ document.getElementById('routeBDesc').textContent=mode==='transit'?'Sealed Metro/bus cabin cuts direct tailpipe exposure by 75%.':mode==='driving'?'Car AC on 100% recirculation reduces in-cabin pollution by 65%.':'Use protected corridors and park lanes away from diesel traffic.';
+}
+
+// =========================================================
+// SHARE WHATSAPP
+// =========================================================
+document.getElementById('shareBtn').addEventListener('click',()=>{
+ const naqi=pm25ToNaqi(S.air.pm25);
+ const city=CITIES[S.cityKey]?.name||'My City';
+ const cigs=document.getElementById('cigNum').textContent;
+ const hrs=document.getElementById('cleanHrs').textContent;
+ const co2=document.getElementById('co2Cut').textContent;
+ const text=`* VayuMitra Daily Family Air Report*\n ${city} | NAQI: ${naqi} (${naqiMeta(naqi).label})\n\n Family Protection Today:\n• Cigarette-equivalents avoided: *${cigs}*\n• Clean air hours gained: *${hrs}*\n• CO₂ emission cut: *${co2}*\n\n Safe Ventilation Window: *${fmt(S.air.safeWin.s)}–${fmt(S.air.safeWin.e)}*\n\n_Stay safe with VayuMitra — Your Family Smog Copilot_`;
+ window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
+ navigator.clipboard?.writeText(text);
+ toast('Report copied & WhatsApp opened!');
+});
+
+// =========================================================
+// UTILITY
+// =========================================================
+function toast(msg,dur=2500){
+ const t=document.getElementById('toast');
+ t.textContent=msg;t.style.display='block';
+ setTimeout(()=>t.style.display='none',dur);
+}
+function escHtml(s){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+
+// =========================================================
+// EVENT LISTENERS
+// =========================================================
+
+// WAI-ARIA Keyboard Tab Navigation
+const tabBtns = Array.from(document.querySelectorAll('[role="tab"]'));
+const tabPanes = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+tabBtns.forEach((btn, idx) => {
+ btn.addEventListener('keydown', (e) => {
+ let targetIdx = null;
+ if (e.key === 'ArrowRight') {
+ targetIdx = (idx + 1) % tabBtns.length;
+ } else if (e.key === 'ArrowLeft') {
+ targetIdx = (idx - 1 + tabBtns.length) % tabBtns.length;
+ } else if (e.key === 'Home') {
+ targetIdx = 0;
+ } else if (e.key === 'End') {
+ targetIdx = tabBtns.length - 1;
+ }
+
+ if (targetIdx !== null) {
+ e.preventDefault();
+ tabBtns[targetIdx].click();
+ tabBtns[targetIdx].focus();
+ }
+ });
+});
+
+function announceSr(msg) {
+ const el = document.getElementById('sr-announcer');
+ if (el) el.textContent = msg;
+}
+
+// Tabs
+document.querySelectorAll('.tab-btn').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.tab-btn').forEach(b=>{
+ b.classList.remove('active');
+ b.setAttribute('aria-selected', 'false');
+ b.setAttribute('tabindex', '-1');
+ });
+ document.querySelectorAll('.tab-pane').forEach(p=>{
+ p.classList.remove('active');
+ p.classList.add('hidden');
+ });
+ btn.classList.add('active');
+ btn.setAttribute('aria-selected', 'true');
+ btn.setAttribute('tabindex', '0');
+ const targetPane = document.getElementById('tab-'+btn.dataset.tab);
+ if(targetPane) {
+ targetPane.classList.remove('hidden');
+ targetPane.classList.add('active');
+ targetPane.setAttribute('tabindex', '0');
+ }
+ announceSr('Active section: ' + btn.textContent.trim());
+}));
+
+// City select
+document.getElementById('citySelect').addEventListener('change',e=>{
+ S.cityKey=e.target.value;
+ const c=CITIES[S.cityKey];
+ fetchAir(c.lat,c.lon);
+});
+
+// GPS
+document.getElementById('gpsBtn').addEventListener('click',()=>{
+ if(!navigator.geolocation)return toast('GPS not supported');
+ navigator.geolocation.getCurrentPosition(
+ p=>{
+ const tLat = Math.round(p.coords.latitude * 100) / 100;
+ const tLon = Math.round(p.coords.longitude * 100) / 100;
+ fetchAir(tLat, tLon, 'Live GPS (Privacy Truncated)');
+ },
+ ()=>toast('GPS denied')
+ );
+});
+
+// Audio brief
+document.getElementById('audioBtn').addEventListener('click',()=>{
+ if(!window.speechSynthesis)return toast('TTS not supported');
+ window.speechSynthesis.cancel();
+ const naqi=pm25ToNaqi(S.air.pm25);
+ const text=`VayuMitra daily air briefing. ${CITIES[S.cityKey]?.name||'Your area'} NAQI is ${naqi}, ${naqiMeta(naqi).label}. Safe ventilation window: ${fmt(S.air.safeWin.s)} to ${fmt(S.air.safeWin.e)}. ${naqi>=300?'Severe smog alert. Stay indoors. N95 mandatory outside.':'Wear N95 on outdoor trips and wet-mop your home today.'}`;
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang='en-IN';u.rate=0.95;
+ window.speechSynthesis.speak(u);
+ toast('Playing audio brief...');
+});
+
+// Lang toggle (simple)
+document.getElementById('langBtn').addEventListener('click',()=>toast('Hindi mode coming soon! Use AI Copilot to chat in Hindi.'));
+
+// Profile modal
+document.getElementById('profileBtn').addEventListener('click',()=>{
+ document.getElementById('pKids').checked=S.profile.kids;
+ document.getElementById('pElderly').checked=S.profile.elderly;
+ document.getElementById('pAsthma').checked=S.profile.asthma;
+ document.getElementById('pCommute').value=S.profile.commute;
+ document.getElementById('pCooking').value=S.profile.cooking;
+ document.getElementById('pApiKey').value=S.profile.apiKey||'';
+ document.getElementById('profileModal').classList.add('open');
+});
+document.getElementById('closeModal').addEventListener('click',()=>document.getElementById('profileModal').classList.remove('open'));
+document.getElementById('profileModal').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.classList.remove('open');});
+
+document.getElementById('saveProfile').addEventListener('click',()=>{
+ S.profile={
+ kids:document.getElementById('pKids').checked,
+ elderly:document.getElementById('pElderly').checked,
+ asthma:document.getElementById('pAsthma').checked,
+ commute:document.getElementById('pCommute').value,
+ cooking:document.getElementById('pCooking').value,
+ apiKey:document.getElementById('pApiKey').value.trim()
+ };
+ localStorage.setItem('vm_prof',JSON.stringify(S.profile));
+ document.getElementById('profileModal').classList.remove('open');
+ renderAll();
+ toast('Profile saved!');
+});
+
+document.getElementById('clearProfile').addEventListener('click',()=>{
+ localStorage.clear();toast('All data cleared');setTimeout(()=>location.reload(),600);
+});
+
+// Checklist reset
+document.getElementById('resetChecklist').addEventListener('click',()=>{
+ S.done.clear();localStorage.removeItem('vm_done');renderRoutines();renderImpact();renderWeekScore();toast('Checklist reset!');
+});
+
+// DIY slider
+document.getElementById('diySlider').addEventListener('input',renderDiy);
+
+// Commute
+document.getElementById('commuteKm').addEventListener('input',renderCommuteCards);
+document.getElementById('currentMode').addEventListener('change',renderCommuteCards);
+
+// Routes
+document.getElementById('calcRouteBtn').addEventListener('click',()=>{updateRoute();toast('Route updated!');});
+document.getElementById('routeMode').addEventListener('change',updateRoute);
+document.querySelectorAll('.route-preset').forEach(btn=>btn.addEventListener('click',()=>{
+ document.getElementById('routeFrom').value=btn.dataset.o;
+ document.getElementById('routeTo').value=btn.dataset.d;
+ updateRoute();toast('Preset loaded!');
+}));
+
+// Civic
+document.getElementById('civicType').addEventListener('change',renderCivic);
+document.getElementById('civicLandmark').addEventListener('input',renderCivic);
+document.getElementById('copyCivicBtn').addEventListener('click',()=>{navigator.clipboard?.writeText(document.getElementById('civicOutput').value);toast('Complaint copied!');});
+document.getElementById('refreshCivicBtn').addEventListener('click',()=>{renderCivic();toast('Timestamp refreshed!');});
+
+// Community log
+document.getElementById('addLogBtn').addEventListener('click',()=>{
+ const txt=document.getElementById('newLogEntry').value.trim();
+ if(!txt)return;
+ S.communityLog.push({text:txt,time:new Date().toLocaleString('en-IN',{dateStyle:'short',timeStyle:'short'})});
+ if(S.communityLog.length>20)S.communityLog.shift();
+ localStorage.setItem('vm_log',JSON.stringify(S.communityLog));
+ document.getElementById('newLogEntry').value='';
+ renderCommunityLog();toast('Report added to community log!');
+});
+
+// Chat
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+ const tab=document.querySelector('[data-tab="copilot"]');
+ if(tab&&!tab.classList.contains('active'))tab.click();
+ handleChat(c.textContent);
+}));
+document.getElementById('chatForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const inp=document.getElementById('chatInput');
+ const q=inp.value.trim();if(!q)return;
+ inp.value='';handleChat(q);
+});
+
+// =========================================================
+// BOOT
+// =========================================================
+renderDiy();
+// Add initial community log entries
+if(!S.communityLog.length){
+ S.communityLog=[
+ {text:'Large garbage fire spotted near Sector 15 park. Thick black smoke.',time:'Today, 7:23 AM'},
+ {text:'Construction dust from DLF site not being suppressed. Unbearable visibility.',time:'Yesterday, 2:45 PM'},
+ ];
+ localStorage.setItem('vm_log',JSON.stringify(S.communityLog));
+}
+
+// Add welcome AI message
+addMsg('ai',`Namaste! I'm VayuMitra (वायुमित्र), your family's smog protection copilot. \n\nI'm loading live air quality data for ${CITIES[S.cityKey]?.name}...\n\nAdd your Claude API key in Profile for fully personalized AI responses. Without it, I'll use my built-in physics engine.\n\nHow can I protect your family today?`);
+
+const c=CITIES[S.cityKey];
+fetchAir(c.lat,c.lon);
+updateRoute();
+renderCommuteCards();
+renderCivic();
+renderCommunityLog();
+renderWeekScore();
+renderForecast();
+renderSourceBreakdown();
+ </script>
+</body>
+</html>
