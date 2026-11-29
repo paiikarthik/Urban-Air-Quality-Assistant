@@ -1,15 +1,24 @@
 {
   "name": "vayumitra-urban-air-quality-assistant",
-  "version": "2.0.0",
-  "description": "Secure GenAI-powered urban air quality copilot helping families navigate winter smog with clean routes, IAQ hacks, and quantified impact models",
+  "version": "2.1.0",
+  "description": "Secure GenAI-powered urban air quality copilot helping families and communities navigate severe winter smog with low-emission routines, indoor air hacks, and quantified impact models",
   "main": "index.html",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/paiikarthik/Urban-Air-Quality-Assistant.git"
+  },
+  "bugs": {
+    "url": "https://github.com/paiikarthik/Urban-Air-Quality-Assistant/issues"
+  },
+  "homepage": "https://github.com/paiikarthik/Urban-Air-Quality-Assistant#readme",
   "scripts": {
     "test": "python run_tests.py",
     "test:js": "node tests/runner.js",
     "test:pytest": "pytest tests/ -v",
     "test:security": "pytest tests/test_security.py",
     "test:accessibility": "pytest tests/test_accessibility.py",
+    "test:genai": "pytest tests/test_genai.py",
     "test:all": "python run_tests.py && node tests/runner.js",
     "lint": "python tests/audit_app.py",
     "audit": "python tests/audit_app.py",
@@ -23,7 +32,10 @@
     "google-maps-routes",
     "corsi-rosenthal",
     "wcag-aaa",
-    "genai"
+    "genai",
+    "gemini",
+    "claude",
+    "berkeley-earth"
   ],
   "author": "VayuMitra Engineering Team",
   "license": "Apache-2.0",

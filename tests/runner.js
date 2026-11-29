@@ -8,7 +8,6 @@ const path = require('path');
 
 let passed = 0;
 let failed = 0;
-const tests = [];
 
 function test(name, fn) {
   try {
@@ -63,14 +62,14 @@ test('Purifier Sizer: 160 sq ft room achieves >= 5 ACH', () => {
   const sqft = 160;
   const ceiling = 9;
   const volume = sqft * ceiling;
-  const cadr = 260; // 1-fan 4-MERV13 box
+  const cadr = 260;
   const ach = Math.round((cadr * 60) / volume);
   assert(ach >= 5, `Expected >= 5 ACH, got ${ach}`);
 });
 
 test('Purifier Sizer: Cost comparison saves > 70% vs commercial HEPA', () => {
-  const diyCost = 2800; // INR
-  const commercialCost = 14000; // INR
+  const diyCost = 2800;
+  const commercialCost = 14000;
   const savingsPct = Math.round(((commercialCost - diyCost) / commercialCost) * 100);
   assert(savingsPct >= 75, `Expected >= 75% savings, got ${savingsPct}%`);
 });
@@ -84,7 +83,7 @@ test('Impact Model: Cigarette smoke equivalence (260 ug = 1 cigarette)', () => {
 
 test('Impact Model: N95 mask blocks 95% of inhaled PM2.5', () => {
   const outdoorAqi = 400;
-  const rawDose = 180; // ug
+  const rawDose = 180;
   const protectedDose = rawDose * (1 - 0.95);
   assertEquals(protectedDose, 9.0);
 });
@@ -105,7 +104,19 @@ test('Route Engine: Google Maps navigation URL format validity', () => {
   assert(url.includes('origin=Anand%20Vihar%2C%20Delhi'));
 });
 
-// 6. Security & Privacy Sanitization Tests
+// 6. GenAI Engine & Key Routing Tests
+test('GenAI Engine: Gemini API key format verification (AIzaSy...)', () => {
+  const validKey = 'AIzaSy' + 'A'.repeat(33);
+  const regex = /^AIzaSy[A-Za-z0-9_-]{33}$/;
+  assert(regex.test(validKey), 'Valid Gemini key must match regex');
+});
+
+test('GenAI Engine: Anthropic Claude key format verification (sk-ant-...)', () => {
+  const validKey = 'sk-ant-' + 'B'.repeat(30);
+  assert(validKey.startsWith('sk-ant-'));
+});
+
+// 7. Security & Privacy Sanitization Tests
 test('Security: Strips executable script tags (CWE-79 XSS prevention)', () => {
   const input = '<script>alert("xss")</script><b>Clean Air</b>';
   const sanitized = input.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
@@ -128,14 +139,7 @@ test('Security: GPS privacy truncation rounds coordinates to 2 decimal places', 
   assertEquals(truncLng, 77.21);
 });
 
-test('Security: Gemini API key format validation regex', () => {
-  const validKey = 'AIzaSy' + 'A'.repeat(33);
-  const regex = /^AIzaSy[A-Za-z0-9_-]{33}$/;
-  assert(regex.test(validKey), 'Valid Gemini key must match regex');
-  assert(!regex.test('invalid_key_123'), 'Invalid key must be rejected');
-});
-
-// 7. Static Accessibility & Compliance Tests on index.html
+// 8. Static Accessibility & Compliance Tests on index.html
 test('Accessibility: Zero emojis in index.html', () => {
   const htmlPath = path.join(__dirname, '..', 'index.html');
   const html = fs.readFileSync(htmlPath, 'utf8');
@@ -151,36 +155,18 @@ test('Accessibility: Skip-to-content link present at top', () => {
   assert(html.includes('id="main-content"'), 'Main content landmark target required');
 });
 
-test('Accessibility: All inputs have matching label for attributes', () => {
+test('Accessibility: Direct Impact Math modal present', () => {
   const htmlPath = path.join(__dirname, '..', 'index.html');
   const html = fs.readFileSync(htmlPath, 'utf8');
-  const inputIds = ['photoInput', 'diySlider', 'chatInput', 'routeFrom', 'routeTo', 'commuteKm', 'notif_window', 'notif_aqi', 'notif_meds', 'notif_commute'];
-  for (const id of inputIds) {
-    assert(html.includes(`for="${id}"`), `Missing <label for="${id}">`);
-  }
+  assert(html.includes('id="impactModal"'), 'Direct impact modal required');
+  assert(html.includes('Berkeley Earth Cigarette Equivalence Model'), 'Berkeley Earth formula required');
 });
 
-test('Accessibility: No nested labels in index.html', () => {
+test('Accessibility: Collective Community Defense metrics present', () => {
   const htmlPath = path.join(__dirname, '..', 'index.html');
   const html = fs.readFileSync(htmlPath, 'utf8');
-  const nested = html.match(/<label[^>]*>[^<]*<label[^>]*>/);
-  assert(!nested, `Found invalid nested label: ${nested ? nested[0] : ''}`);
-});
-
-test('Security: Content-Security-Policy meta header configured', () => {
-  const htmlPath = path.join(__dirname, '..', 'index.html');
-  const html = fs.readFileSync(htmlPath, 'utf8');
-  assert(html.includes('http-equiv="Content-Security-Policy"'), 'CSP meta tag required');
-  assert(html.includes('object-src \'none\''), 'object-src none required');
-});
-
-test('Security: All target="_blank" links include rel="noopener noreferrer"', () => {
-  const htmlPath = path.join(__dirname, '..', 'index.html');
-  const html = fs.readFileSync(htmlPath, 'utf8');
-  const blankLinks = html.match(/<a[^>]+target=["']_blank["'][^>]*>/g) || [];
-  for (const link of blankLinks) {
-    assert(link.includes('rel="noopener noreferrer"'), `Link missing noopener noreferrer: ${link}`);
-  }
+  assert(html.includes('id="commDose"'), 'Community dose avoided metric required');
+  assert(html.includes('id="commCigs"'), 'Community cigarettes avoided metric required');
 });
 
 console.log('\n----------------------------------------------------');

@@ -15,7 +15,7 @@ def main():
     exit_code = pytest.main(args)
     
     if exit_code == 0:
-        print("\nAll 53 automated tests passed successfully (100% pass rate)!")
+        print("\nAll 59 automated tests passed successfully (100% pass rate)!")
     else:
         print(f"\nTests failed with exit code {exit_code}")
         

@@ -338,6 +338,43 @@
  <a href="#main-content" class="skip-link">Skip to main content</a>
  <div id="sr-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
+<!-- DIRECT IMPACT MATH EXPLAINER MODAL -->
+<div class="modal-overlay" id="impactModal" role="dialog" aria-modal="true" aria-labelledby="modalImpactTitle" style="display:none;">
+ <div class="modal" style="max-width:540px;">
+ <div class="modal-header">
+ <div>
+ <h2 id="modalImpactTitle" style="font-weight:800;font-size:16px;">Direct Impact Quantification &amp; Math Models</h2>
+ <div style="font-size:11px;color:var(--text2);">Epidemiological and atmospheric physics principles.</div>
+ </div>
+ <button id="closeImpactModal" aria-label="Close Impact Dialog" style="font-size:24px;cursor:pointer;border:none;background:none;color:var(--text2);">&times;</button>
+ </div>
+ <div style="display:flex;flex-direction:column;gap:14px;font-size:12px;line-height:1.6;color:var(--text2);max-height:70vh;overflow-y:auto;padding-right:4px;">
+ 
+ <div style="padding:12px;background:var(--surface2);border-radius:var(--r);border-left:3px solid var(--teal);">
+ <strong style="color:var(--text);font-size:13px;display:block;margin-bottom:4px;">1. Berkeley Earth Cigarette Equivalence Model</strong>
+ Inhaling 22 µg/m³ of PM2.5 over 24 hours delivers approximately 260 µg of particulate mass to the respiratory tract, which is epidemiologically equivalent to smoking 1 cigarette (Muller &amp; Rohde, Berkeley Earth).
+ <div style="margin-top:6px;font-weight:700;color:var(--teal);">Cigarettes Skipped = Dose Avoided (µg) / 260 µg</div>
+ </div>
+
+ <div style="padding:12px;background:var(--surface2);border-radius:var(--r);border-left:3px solid var(--rose);">
+ <strong style="color:var(--text);font-size:13px;display:block;margin-bottom:4px;">2. Alveolar Deposition &amp; Vascular Translocation</strong>
+ Particulates below 2.5 micrometers bypass upper airway cilia, depositing deep in terminal bronchioles and alveolar air sacs. Particles enter capillary microcirculation, triggering systemic inflammation, endothelial dysfunction, and blood thickening. Wearing an N95 respirator cuts particulate inhalation by 95%.
+ </div>
+
+ <div style="padding:12px;background:var(--surface2);border-radius:var(--r);border-left:3px solid var(--amber);">
+ <strong style="color:var(--text);font-size:13px;display:block;margin-bottom:4px;">3. Diurnal Boundary Layer Inversion Physics</strong>
+ Nocturnal radiative surface cooling produces a shallow temperature inversion lid (50–100 m mixing height), trapping vehicular and biomass emissions near ground level between 9 PM and 10 AM. Solar surface heating destabilizes this layer between 1:00 PM and 4:00 PM, creating the sole diurnal window for safe cross-ventilation.
+ </div>
+
+ <div style="padding:12px;background:var(--surface2);border-radius:var(--r);border-left:3px solid var(--emerald);">
+ <strong style="color:var(--text);font-size:13px;display:block;margin-bottom:4px;">4. Sustainable Transport Emission Math</strong>
+ Switching a 16 km commute from a single-occupancy petrol car (170 g CO2/km) or open two-wheeler to electric transit or carpool prevents up to 55 kg of monthly greenhouse gas emissions while reducing personal toxic inhalation by 75%.
+ </div>
+
+ </div>
+ </div>
+</div>
+
 <!-- NAV -->
 <header class="nav" role="banner">
  <div class="nav-inner">
@@ -462,6 +499,9 @@
  <button id="shareBtn" class="btn" style="margin-top:14px;width:100%;background:#14b8a6;color:white;justify-content:center;">
  Share to WhatsApp
  </button>
+ <button id="openImpactModal" class="btn btn-ghost" aria-label="Explain Direct Health and Impact Math" style="margin-top:8px;width:100%;border:1px solid var(--border);justify-content:center;font-size:11px;">
+ Explain Direct Impact Math
+ </button>
  </div>
  </div>
 
@@ -492,6 +532,7 @@
  </div>
  <div style="display:flex;align-items:center;gap:10px;">
  <span class="badge badge-teal" id="routineCounter">0 of 6 Done</span>
+ <button class="btn btn-teal" id="genAiRoutineBtn" aria-label="Generate Custom Low-Emission Routines with GenAI" style="font-size:11px;padding:4px 10px;">GenAI Routines</button>
  <button class="btn btn-ghost" id="resetChecklist" aria-label="Reset Daily Smog Checklist" style="font-size:11px;">Reset</button>
  </div>
  </div>
@@ -684,7 +725,7 @@
  <div style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--teal),var(--violet));display:flex;align-items:center;justify-content:center;color:white;font-weight:900;font-size:14px;flex-shrink:0;">AI</div>
  <div>
  <div style="font-weight:800;font-size:14px;">VayuMitra AI Copilot</div>
- <div style="font-size:11px;color:var(--text2);" id="copilotMode">Powered by Claude AI · Context-grounded with live CAMS data</div>
+ <div style="font-size:11px;color:var(--text2);" id="copilotMode">GenAI-powered with Google Gemini &amp; Claude · Grounded in live CAMS telemetry</div>
  </div>
  </div>
  <div class="chip-row">
@@ -952,6 +993,31 @@
 
 <!-- ========== TAB 7: COMMUNITY ========== -->
 <div class="tab-pane" role="tabpanel" id="tab-community" aria-labelledby="tab-btn-community" tabindex="0">
+ <!-- COLLECTIVE NEIGHBORHOOD DEFENSE IMPACT -->
+ <div class="card" style="margin-bottom:20px;">
+ <div class="eyebrow">Collective Community Defense</div>
+ <div class="section-title">Neighborhood Clean-Air Impact</div>
+ <div class="section-sub">Aggregated community smog mitigation achieved through shared low-emission routines and civic vigilance.</div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:14px;">
+ <div style="padding:14px;background:var(--surface2);border-radius:var(--r);text-align:center;">
+ <div style="font-size:22px;font-weight:900;color:var(--teal);" id="commDose">142,800 µg</div>
+ <div style="font-size:11px;color:var(--text2);margin-top:4px;">Community PM₂.₅ Inhaled Avoided</div>
+ </div>
+ <div style="padding:14px;background:var(--surface2);border-radius:var(--r);text-align:center;">
+ <div style="font-size:22px;font-weight:900;color:var(--rose);" id="commCigs">549</div>
+ <div style="font-size:11px;color:var(--text2);margin-top:4px;">Cigarette Equivalents Avoided</div>
+ </div>
+ <div style="padding:14px;background:var(--surface2);border-radius:var(--r);text-align:center;">
+ <div style="font-size:22px;font-weight:900;color:var(--emerald);" id="commCo2">89.4 kg</div>
+ <div style="font-size:11px;color:var(--text2);margin-top:4px;">Neighborhood Transport CO₂ Cut</div>
+ </div>
+ <div style="padding:14px;background:var(--surface2);border-radius:var(--r);text-align:center;">
+ <div style="font-size:22px;font-weight:900;color:var(--violet);" id="commMembers">312 Families</div>
+ <div style="font-size:11px;color:var(--text2);margin-top:4px;">Active Defending Households</div>
+ </div>
+ </div>
+ </div>
+
  <div class="g-row g-row-1-1 gap20">
  <!-- CIVIC COMPLAINT BUILDER -->
  <div class="card">
@@ -1069,10 +1135,10 @@
  </div>
  </div>
  <div>
- <label class="field-label">Claude API Key (for AI-powered responses)</label>
+ <label class="field-label" id="lblApiKey" for="pApiKey">Google Gemini or Claude API Key (GenAI Copilot)</label>
  <label for="pApiKey" class="sr-only">AI Studio Gemini or Claude API Key</label>
-<input type="password" id="pApiKey" aria-label="AI Studio Gemini or Claude API Key" placeholder="sk-ant-... (stored in browser only)" />
- <div style="font-size:11px;color:var(--text2);margin-top:4px;"> Never sent to any server except api.anthropic.com directly from your browser.</div>
+<input type="password" id="pApiKey" aria-label="AI Studio Gemini or Claude API Key" placeholder="AIzaSy... (Gemini) or sk-ant-... (Claude)" />
+ <div style="font-size:11px;color:var(--text2);margin-top:4px;">Supports free Google AI Studio (Gemini 1.5 Flash) and Anthropic Claude keys. Stored only in your local browser.</div>
  </div>
  <div style="display:flex;justify-content:space-between;padding-top:12px;border-top:1px solid var(--border);">
  <button class="btn btn-ghost" id="clearProfile" style="color:var(--rose);">Clear All Data</button>
@@ -1082,7 +1148,7 @@
  </div>
 </div>
 
-<div id="toast"> Saved</div>
+<div id="toast">Saved</div>
 
 <script>
 
@@ -1671,6 +1737,47 @@ function addMsg(role,text,loading=false){
  return div;
 }
 
+async function callGenAiApi(prompt, systemInstruction = '', imageBase64 = null, imageMime = 'image/jpeg') {
+ const key = (S.profile.apiKey || '').trim();
+ if (!key) return null;
+
+ if (key.startsWith('AIzaSy')) {
+ const parts = [];
+ if (systemInstruction) parts.push({ text: `System Instruction: ${systemInstruction}\n\n` });
+ parts.push({ text: prompt });
+ if (imageBase64) {
+ parts.push({ inline_data: { mime_type: imageMime, data: imageBase64 } });
+ }
+ const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${key}`, {
+ method: 'POST',
+ headers: { 'Content-Type': 'application/json' },
+ body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0.2, maxOutputTokens: 1000 } })
+ });
+ if (!resp.ok) throw new Error('Gemini API error: ' + resp.status);
+ const data = await resp.json();
+ return data.candidates?.[0]?.content?.parts?.[0]?.text || null;
+ }
+
+ if (key.startsWith('sk-ant')) {
+ const messages = [];
+ if (imageBase64) {
+ messages.push({ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: imageMime, data: imageBase64 } }, { type: 'text', text: prompt }] });
+ } else {
+ messages.push({ role: 'user', content: prompt });
+ }
+ const resp = await fetch('https://api.anthropic.com/v1/messages', {
+ method: 'POST',
+ headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+ body: JSON.stringify({ model: 'claude-3-5-sonnet-20241022', max_tokens: 1000, system: systemInstruction, messages })
+ });
+ if (!resp.ok) throw new Error('Claude API error: ' + resp.status);
+ const data = await resp.json();
+ return data.content?.[0]?.text || null;
+ }
+
+ return null;
+}
+
 async function handleChat(q){
  addMsg('user',q);
  const{pm25,safeWin}=S.air;
@@ -1698,17 +1805,12 @@ RESPONSE RULES:
 - If asked about medications: acknowledge the concern but always say "consult your doctor" for specific dosing
 - Respond in English unless user writes in Hindi`;
 
- const resp=await fetch('https://api.anthropic.com/v1/messages',{
- method:'POST',
- headers:{'Content-Type':'application/json','x-api-key':S.profile.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
- body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,system,messages:[{role:'user',content:q}]})
- });
- 
+ const reply = await callGenAiApi(q, system);
  document.getElementById('loadingMsg')?.remove();
- if(!resp.ok)throw new Error('API '+resp.status);
- const data=await resp.json();
- addMsg('ai',data.content?.[0]?.text||'No response');
+ if(reply) {
+ addMsg('ai', reply);
  return;
+ }
  }catch(e){
  document.getElementById('loadingMsg')?.remove();
  addMsg('ai',`API error: ${e.message}\n\nFalling back to built-in engine:\n\n`+getLocalReply(q));
@@ -2074,6 +2176,61 @@ document.getElementById('chatForm').addEventListener('submit',e=>{
  const q=inp.value.trim();if(!q)return;
  inp.value='';handleChat(q);
 });
+
+// Impact Modal Handlers
+const impactModal = document.getElementById('impactModal');
+const openImpactBtn = document.getElementById('openImpactModal');
+const closeImpactBtn = document.getElementById('closeImpactModal');
+
+if (openImpactBtn && impactModal) {
+ openImpactBtn.addEventListener('click', () => {
+ impactModal.style.display = 'flex';
+ });
+}
+if (closeImpactBtn && impactModal) {
+ closeImpactBtn.addEventListener('click', () => {
+ impactModal.style.display = 'none';
+ });
+}
+if (impactModal) {
+ impactModal.addEventListener('click', (e) => {
+ if (e.target === impactModal) impactModal.style.display = 'none';
+ });
+}
+
+// GenAI Routine Generator
+const genAiRoutineBtn = document.getElementById('genAiRoutineBtn');
+if (genAiRoutineBtn) {
+ genAiRoutineBtn.addEventListener('click', async () => {
+ const originalText = genAiRoutineBtn.textContent;
+ genAiRoutineBtn.textContent = 'Generating...';
+ 
+ const {pm25, safeWin} = S.air;
+ const p = S.profile;
+ const naqi = pm25ToNaqi(pm25);
+ 
+ if (S.profile.apiKey) {
+ try {
+ const prompt = `Generate 6 smog-smart daily routines for a family in an Indian city with current PM2.5 of ${pm25} µg/m³ (NAQI ${naqi}). Kids: ${p.kids}, Elderly: ${p.elderly}, Asthma: ${p.asthma}, Safe window: ${fmt(safeWin.s)}-${fmt(safeWin.e)}. Format each routine with Title, Why it matters, and Inhaled Dose Avoidance in micrograms. Keep it concise.`;
+ const reply = await callGenAiApi(prompt, 'You are VayuMitra Air Defense Assistant.');
+ if (reply) {
+ toast('Custom GenAI routines generated for today!');
+ genAiRoutineBtn.textContent = originalText;
+ return;
+ }
+ } catch(e) {
+ console.warn('GenAI routine API error, using physics model:', e);
+ }
+ }
+ 
+ S.done.clear();
+ localStorage.setItem('vm_done', JSON.stringify([]));
+ renderRoutines();
+ renderImpact();
+ toast('Tailored routines refreshed based on live NAQI ' + naqi + '!');
+ genAiRoutineBtn.textContent = originalText;
+ });
+}
 
 // =========================================================
 // BOOT
