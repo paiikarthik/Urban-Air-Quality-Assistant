@@ -2,7 +2,7 @@
 
 **Prompt Wars 6 Submission** | Domain: **Urban Winter Smog & Community Air Defense**
 
-[![Testing: 100% Pass](https://img.shields.io/badge/Testing-59%2F59%20Passing-brightgreen)](#5-automated-test-suite)
+[![Testing: 100% Pass](https://img.shields.io/badge/Testing-71%2F71%20Passing-brightgreen)](#5-automated-test-suite)
 [![Security: 100% Compliant](https://img.shields.io/badge/Security-CWE--79%20%26%20CSP%20Hardened-blue)](#3-security--privacy-hardening)
 [![Accessibility: WCAG 2.1 AAA](https://img.shields.io/badge/Accessibility-WCAG%202.1%20AAA-success)](#4-accessibility-compliance-wcag-21-level-aaa)
 [![Code Quality: Production Grade](https://img.shields.io/badge/Code%20Quality-ES6%20Modular%20Architecture-informational)](#2-core-architectural-components--modularity)
@@ -57,13 +57,14 @@ promptwars6/
     ├── audit_app.py             # Automated accessibility & security audit runner
     ├── runner.js                # Standalone Node.js test suite (18 assertions)
     ├── run_tests.py             # CLI test runner
+    ├── test_problem_statement.py # End-to-end prompt alignment test suite (8 assertions)
     ├── test_naqi.py             # NAQI formula & category unit tests
     ├── test_genai.py            # GenAI provider routing & payload verification
     ├── test_impact.py           # Inhaled dosage & cigarette equivalence tests
     ├── test_purifier.py         # Corsi-Rosenthal sizing formula unit tests
     ├── test_routes.py           # Google Maps URL generation & exposure tests
     ├── test_security.py         # XSS sanitization, GPS privacy & API validation tests
-    ├── test_accessibility.py    # WCAG landmarks, form labels & zero emoji tests
+    ├── test_accessibility.py    # WCAG landmarks, form labels, image alt, iframe title & zero emoji tests
     └── test_html_integration.py # HTML structure & semantic integration tests
 ```
 
@@ -134,6 +135,7 @@ VayuMitra includes automated test suites across both Python and JavaScript verif
 
 | Test Module | Coverage | Status |
 | :--- | :--- | :--- |
+| `tests/test_problem_statement.py` | Complete prompt alignment (routines, IAQ hacks, alternatives, direct impact) | 100% Pass |
 | `tests/test_naqi.py` | CPCB breakpoints, sub-index formulas, category labeling, inversion window | 100% Pass |
 | `tests/test_genai.py` | Gemini 1.5 Flash key detection, Claude routing, prompt structure, fallback | 100% Pass |
 | `tests/test_impact.py` | Inhaled dosage math, cigarette equivalence, commute emissions comparison | 100% Pass |

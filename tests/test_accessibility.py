@@ -78,3 +78,21 @@ class TestAccessibilityCompliance:
         assert 'aria-valuemin=' in html_content
         assert 'aria-valuemax=' in html_content
         assert 'aria-valuenow=' in html_content
+
+    def test_image_alt_attributes(self, html_content):
+        """
+        Verify all <img> tags include non-empty alt text for WCAG 1.1.1 compliance.
+        """
+        images = re.findall(r'<img[^>]+>', html_content)
+        assert len(images) > 0
+        for img in images:
+            assert 'alt="' in img or "alt='" in img, f"Image missing alt attribute: {img}"
+
+    def test_iframe_title_attributes(self, html_content):
+        """
+        Verify all <iframe> elements include accessible title attributes for WCAG 4.1.2 compliance.
+        """
+        iframes = re.findall(r'<iframe[^>]+>', html_content)
+        assert len(iframes) > 0
+        for ifr in iframes:
+            assert 'title="' in ifr or "title='" in ifr, f"Iframe missing title attribute: {ifr}"

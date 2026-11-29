@@ -96,7 +96,31 @@ def audit_file(filepath):
     else:
         print("  Zero emojis found (Strict constraint satisfied).")
 
-    # 9. CSP Meta Tag
+    # 9. Images with alt attributes (WCAG 1.1.1)
+    images = re.findall(r'<img[^>]+>', text)
+    print(f"Total images detected: {len(images)}")
+    missing_alt = 0
+    for img in images:
+        if 'alt=' not in img:
+            print("  ERROR: Image missing alt attribute:", img[:60])
+            missing_alt += 1
+            errors += 1
+    if missing_alt == 0:
+        print("  All images have compliant alt descriptions.")
+
+    # 10. Iframes with title attributes (WCAG 4.1.2)
+    iframes = re.findall(r'<iframe[^>]+>', text)
+    print(f"Total iframes detected: {len(iframes)}")
+    missing_title = 0
+    for ifr in iframes:
+        if 'title=' not in ifr:
+            print("  ERROR: Iframe missing title attribute:", ifr[:60])
+            missing_title += 1
+            errors += 1
+    if missing_title == 0:
+        print("  All iframes have accessible title attributes.")
+
+    # 11. CSP Meta Tag
     if 'http-equiv="Content-Security-Policy"' in text:
         print("  Content-Security-Policy: PRESENT and configured.")
     else:

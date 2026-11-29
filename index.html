@@ -51,8 +51,6 @@
  --text: #f8fafc;
  --text2: #cbd5e1;
  --text3: #94a3b8;
- --text2: #334155;
- --text3: #475569;
  --teal-light: #042f2e;
  --amber-light: #2d1f03;
  --rose-light: #200a0f;
@@ -642,7 +640,7 @@
  <div style="font-size:11px;color:var(--text2);margin-top:4px;">Compressed client-side for privacy</div>
  </div>
  <div id="photoPreviewWrap" style="display:none;margin-top:12px;position:relative;">
- <img id="photoPreview" style="width:100%;height:160px;object-fit:cover;border-radius:var(--r);border:1px solid var(--border);" />
+ <img id="photoPreview" alt="Uploaded room inspection preview" style="width:100%;height:160px;object-fit:cover;border-radius:var(--r);border:1px solid var(--border);" />
  <button id="removePhoto" style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,.7);color:white;border:none;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;">&times;</button>
  </div>
  <button class="btn btn-primary" id="runAuditBtn" style="width:100%;justify-content:center;margin-top:14px;padding:12px;"> Run AI Room Audit</button>
@@ -803,7 +801,7 @@
  <div style="background:white;border-radius:var(--r);padding:8px;"><div style="font-size:9px;color:var(--emerald);font-weight:700;">PM₂.₅ Inhaled</div><div style="font-weight:900;" id="routeBDose">—</div></div>
  <div style="background:white;border-radius:var(--r);padding:8px;"><div style="font-size:9px;color:var(--emerald);font-weight:700;">Saved</div><div style="font-weight:900;color:var(--emerald);" id="routeBSaved">—</div></div>
  </div>
- <a id="mapsLink" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open Directions in Google Maps" rel="noopener noreferrer" class="btn btn-teal" style="margin-top:12px;width:100%;justify-content:center;">
+ <a id="mapsLink" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open Directions in Google Maps" class="btn btn-teal" style="margin-top:12px;width:100%;justify-content:center;">
  Open in Google Maps
  </a>
  </div>
@@ -815,7 +813,7 @@
 
  <!-- Map Embed -->
  <div style="border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;height:400px;position:relative;">
- <iframe id="mapsFrame" style="width:100%;height:100%;border:none;" loading="lazy" src="https://maps.google.com/maps?saddr=Anand+Vihar,+Delhi&daddr=Connaught+Place,+New+Delhi&dirflg=r&output=embed"></iframe>
+ <iframe id="mapsFrame" title="Google Maps Clean Air Route Navigation" aria-label="Google Maps Clean Air Route Navigation" style="width:100%;height:100%;border:none;" loading="lazy" src="https://maps.google.com/maps?saddr=Anand+Vihar,+Delhi&daddr=Connaught+Place,+New+Delhi&dirflg=r&output=embed"></iframe>
  <div style="position:absolute;bottom:10px;left:10px;background:rgba(255,255,255,.92);padding:6px 12px;border-radius:100px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:6px;">
  <span style="width:8px;height:8px;border-radius:50%;background:var(--emerald);display:inline-block;"></span>
  Live Google Maps Route
@@ -1424,7 +1422,7 @@ function renderRoutines(){
  ${r.co2>0?`<span class="tag tag-emerald">-${r.co2}kg CO₂</span>`:''}
  <span class="tag">+${r.hrs}h clean air</span>
  </div>
- </div>
+ </label>
  </div>
  `).join(''));
  document.querySelectorAll('.rtoggle').forEach(el=>el.addEventListener('change',e=>{
@@ -1637,7 +1635,7 @@ document.getElementById('calcVentBtn').addEventListener('click',()=>{
  <div> <strong>Safe ventilation window:</strong> ${fmt(safeWin.s)} – ${fmt(safeWin.e)} (PM₂.₅ ~${safeWin.min}µg/m³)</div>
  <div> <strong>Keep sealed:</strong> Before ${fmt(safeWin.s)} and after ${fmt(safeWin.e)}</div>
  <div> <strong>Your floor note:</strong> ${floorAdj}</div>
- ${houseAdj?`<div> <strong>House type:</strong> ${houseAdj}`:''}
+ ${houseAdj?`<div> <strong>House type:</strong> ${houseAdj}</div>`:''}
  <div> <strong>Current NAQI ${naqi}:</strong> ${naqi>=300?'Prioritize HEPA purifier indoors. Max 10 min ventilation even in safe window.':naqi>=200?'15-20 min cross-ventilation during safe window is fine.':'30 min ventilation during safe window is beneficial.'}</div>
  </div>
  </div>
@@ -1687,23 +1685,14 @@ document.getElementById('runAuditBtn').addEventListener('click',async()=>{
  try{
  const sysPrompt=`You are VayuMitra, an expert Indian indoor air quality engineer. The outdoor PM2.5 right now is ${S.air.pm25}µg/m³ (NAQI: ${pm25ToNaqi(S.air.pm25)}). The user's room is: ${room}. Main concern: ${src}. ${S.photoB64?'A room photo has been provided — analyze it for visible leak points, ventilation gaps, or smoke sources.':''}\n\nProvide an action plan with exactly 3 tiers:\n1. ₹0 Behavioral fix (immediate, today)\n2. ₹200-₹1,500 Frugal DIY fix\n3. Long-term upgrade\n\nBe specific, practical, and India-context aware. Keep each tier to 2 sentences max.`;
  
- const messages=[{role:'user',content:S.photoB64?[{type:'image',source:{type:'base64',media_type:S.photoMime,data:S.photoB64}},{type:'text',text:sysPrompt}]:[{type:'text',text:sysPrompt}]}];
- 
- const resp=await fetch('https://api.anthropic.com/v1/messages',{
- method:'POST',
- headers:{'Content-Type':'application/json','x-api-key':S.profile.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
- body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages})
- });
- 
- if(!resp.ok)throw new Error('API error '+resp.status);
- const data=await resp.json();
- const reply=data.content?.[0]?.text||'No response';
- 
+ const reply = await callGenAiApi(sysPrompt, 'You are VayuMitra Indoor Air Defense Engineer.', S.photoB64, S.photoMime);
+ if(reply) {
  setSafeHtml(out, `<div style="padding:14px;border-radius:var(--r2);background:var(--teal-light);border:1px solid #99f6e4;">
- <div style="font-weight:800;color:var(--teal-dark);margin-bottom:8px;"> AI Room Audit (Claude-powered)</div>
+ <div style="font-weight:800;color:var(--teal-dark);margin-bottom:8px;"> AI Room Audit (GenAI Powered)</div>
  <div style="font-size:12px;line-height:1.7;white-space:pre-wrap;">${escHtml(reply)}</div>
  </div>`);
  return;
+ }
  }catch(e){/* fall through */}
  }
  
@@ -1824,23 +1813,130 @@ function getLocalReply(q){
  const s=q.toLowerCase();
  const{pm25,safeWin}=S.air;
  const n=pm25ToNaqi(pm25);
- if(s.includes('kid')||s.includes('play')||s.includes('child')||s.includes('school')){
- return`NAQI is currently ${n} (PM₂.₅: ${pm25}µg/m³).\n\n• ${n>=300?' NO outdoor activity for children today. High exercise multiplies PM deposition in developing lungs by 3×.':'Warning: Limit outdoor play to the safe window.'}\n• Safe window: ${fmt(safeWin.s)}–${fmt(safeWin.e)} only. Max 20 min.\n• Indoor alternatives: yoga, board games, indoor cycling.\n• If child has cough or wheezing after outdoor exposure, consult a doctor.\n\n Medical note: Never reduce prescribed asthma inhalers without doctor advice.`;
+ const city=CITIES[S.cityKey]?.name||'your city';
+
+ // 1. Low-Emission Daily Routines
+ if(s.includes('routine')||s.includes('schedule')||s.includes('daily')||s.includes('low-emission')||s.includes('plan')){
+ return `Smog-Smart Low-Emission Daily Routine for ${city} (NAQI ${n}):\n\n`+
+ `• 06:00-09:00 AM (Cold Nocturnal Inversion Peak): Keep all windows sealed. Shift morning exercises indoors to avoid peak ground soot trap (-85 µg PM2.5 avoided).\n`+
+ `• 09:00 AM-12:00 PM (Low-Emission Transit): Commute via Metro or electric bus instead of driving a private combustion vehicle (-85% exposure, -2.8 kg CO2).\n`+
+ `• 01:00-04:00 PM (Diurnal Mixing Window): Open opposite doors/windows for 15-20 min cross-ventilation as solar heating breaks inversion boundary layer (PM drops to ~${safeWin.min} µg/m³).\n`+
+ `• 05:00-07:00 PM (Evening Congestion): Reschedule non-urgent errands to off-peak hours. Wear a well-fitted N95 mask outdoors.\n`+
+ `• 07:00-09:00 PM (Kitchen & Dinner): Pre-run exhaust fan 5 min before cooking; keep pan lids sealed (-60% indoor aerosol spike).\n`+
+ `• 09:00 PM-06:00 AM (Overnight Inversion): Run bedroom DIY HEPA box-fan purifier on medium setting; roll damp towel along door thresholds.\n\n`+
+ `Direct Impact: Following this routine prevents ~195 µg of toxic particulate deposition (~0.8 cigarette equivalent) and cuts ~2.4 kg of personal CO2.\n\n`+
+ `Medical Safety Boundary: VayuMitra provides environmental exposure guidance. Never adjust prescribed respiratory medications without physician consultation.`;
  }
- if(s.includes('mask')||s.includes('n95')){
- return`Mask comparison for NAQI ${n}:\n\n• Cloth masks: Block only 20–30% of PM₂.₅ — insufficient for today's smog.\n• Surgical masks: ~40–60% — better, but fail vs sub-micron winter aerosols.\n• N95/KN95: 85–95% filtration — Required for NAQI above 150.\n• FFP2 (European N95 equivalent): Similar efficacy, often better fit.\n\nFit tip: Press nose bridge wire firmly, perform seal check (cup hands over mask and exhale — no air should leak from sides).\n\n People with COPD: Consult doctor before extended N95 use as breathing resistance may cause discomfort.`;
+
+ // 2. Indoor Air Quality Hacks
+ if(s.includes('hack')||s.includes('indoor')||s.includes('iaq')||s.includes('room')||s.includes('seal')||s.includes('sweep')){
+ return `3-Tier Indoor Air Quality Hacks (Science-Backed):\n\n`+
+ `• Tier 1: ₹0 Behavioral Hacks (Immediate Today):\n`+
+ `  1. Wet-mop floors with microfiber instead of dry broom sweeping (dry sweeping resuspends 120 µg/m³ of toxic settled dust).\n`+
+ `  2. Strict diurnal ventilation timing: Cross-ventilate only between ${fmt(safeWin.s)} and ${fmt(safeWin.e)} during solar mixing.\n`+
+ `  3. Kitchen protocol: Pre-run chimney/exhaust 5 min before lighting burner and cover frying pans.\n\n`+
+ `• Tier 2: ₹150-₹1,500 Frugal DIY Hacks:\n`+
+ `  1. Corsi-Rosenthal DIY Box-Fan Purifier: Pair a cylindrical HEPA filter (₹950) with an 800 CFM table fan (₹700). Delivers 65-75% particulate drop within 35 minutes.\n`+
+ `  2. Self-adhesive EPDM weatherstripping (₹250) along drafty sliding window sills.\n`+
+ `  3. Roll a damp towel or silicone bottom sweep (₹150) under the main entrance door.\n\n`+
+ `• Tier 3: Long-term Sustainable Upgrades:\n`+
+ `  1. Switch to a portable induction cooktop (₹1,800) to eliminate indoor NO2 and carbon combustion spikes.\n`+
+ `  2. High-efficiency HEPA canister vacuum with sealed gasket exhaust for fabric upholstery.\n\n`+
+ `Direct Impact: Drops indoor PM2.5 from 350+ µg/m³ to 45-65 µg/m³, skipping 3 to 5 cigarette equivalents per occupant daily.\n\n`+
+ `Medical Safety Boundary: Air cleaning reduces particulate load but does not replace medical treatment for respiratory conditions.`;
  }
- if(s.includes('cook')||s.includes('tadka')||s.includes('kitchen')){
- return`Indian kitchen smog is a hidden danger:\n\n• Tadka without exhaust: PM₂.₅ can hit 400–600µg/m³ in <5 minutes.\n• That's equal to smoking 2–3 cigarettes in your kitchen!\n\n Solutions:\n1. Run exhaust fan 5 min BEFORE lighting the burner.\n2. Keep pan lids on while frying — reduces smoke by 60%.\n3. For daily cooking: induction tawa (₹1,800) produces zero indoor pollution.\n4. Wet-mop kitchen floor after cooking to trap settled particles.\n\n Note: These are preventive measures. See a doctor if you notice chest tightness after cooking.`;
+
+ // 3. Sustainable Alternatives (Commute, Cooking, Heating)
+ if(s.includes('alternative')||s.includes('sustainable')||s.includes('commute')||s.includes('transit')||s.includes('heating')||s.includes('lifestyle')){
+ return `Sustainable Alternatives Tailored to Urban Winter Smog:\n\n`+
+ `• Transit Alternative: Switch from solo petrol/diesel driving to Metro or Electric Bus.\n`+
+ `  - Direct Impact: Reduces personal in-cabin toxic soot inhalation by 85% and eliminates 3.2 kg CO2 per 10 km journey.\n\n`+
+ `• Cooking Alternative: Switch from LPG flame or biomass burning to an Induction Cooktop (₹1,800).\n`+
+ `  - Direct Impact: Prevents indoor PM2.5 spikes of 400-600 µg/m³ during frying and completely eliminates toxic nitrogen dioxide (NO2).\n\n`+
+ `• Winter Heating Alternative: Replace open-element coils and charcoal angithis with closed oil-filled radiant heaters.\n`+
+ `  - Direct Impact: Eliminates deadly carbon monoxide (CO) gas buildup and halts severe nocturnal indoor soot accumulation.\n\n`+
+ `• Waste Alternative: Mulching/composting garden waste instead of burning dry leaves.\n`+
+ `  - Direct Impact: Prevents releasing 45 grams of fine carcinogenic PM2.5 per kilogram of leaves into neighborhood air.\n\n`+
+ `Medical Safety Boundary: Always maintain adequate room electrical load safety when operating indoor heating appliances.`;
  }
- if(s.includes('purifier')||s.includes('hepa')||s.includes('filter')){
- return`DIY HEPA purifier vs buying branded:\n\n• DIY box-fan HEPA: ~₹1,650 total cost. Delivers 65–75% PM reduction in 35 min for a 160 sq ft room.\n• Branded purifiers (₹10,000–30,000): Similar CADR (Clean Air Delivery Rate) for many models.\n• The science: A cylindrical HEPA filter + 800 CFM table fan = genuine air cleaning.\n\nBuild in 3 steps:\n1. Buy HEPA cylinder filter (~₹950 online) + 10–12 inch table fan (~₹700)\n2. Seal bottom hole with cardboard & tape\n3. Mount fan on top, run on medium at night\n\n Note: HEPA purifiers do not replace medical treatment for asthma/COPD.`;
+
+ // 4. Direct Impact Explanation (Berkeley Earth & Alveolar Deposition)
+ if(s.includes('impact')||s.includes('cigarette')||s.includes('dose')||s.includes('explain')||s.includes('lung')||s.includes('berkeley')){
+ return `Direct Physiological & Environmental Impact Quantification:\n\n`+
+ `• Berkeley Earth Cigarette Model: Inhaling 22 µg/m³ of PM2.5 over 24 hours (breathing ~12 m³ air) is epidemiologically equivalent to smoking 1 cigarette (~260 µg inhaled dose).\n\n`+
+ `• Mathematical Inhaled Dose Formula:\n`+
+ `  Dose Avoided (µg) = (Ambient PM2.5 - Mitigated PM2.5) × Breathing Rate (0.55 m³/h) × Hours × Filter Efficiency (85%) × Sensitivity Multiplier.\n\n`+
+ `• Alveolar Deposition Physics: Sub-micron PM2.5 aerosols bypass nasal cilia and deposit directly in pulmonary alveoli, crossing the alveolar-capillary barrier into systemic arterial circulation, precipitating endothelial inflammation and cardiac stress.\n\n`+
+ `• Carbon Offset Math: Shifting one 15 km daily car commute to electrified rail cuts 2.85 kg of fossil CO2 emissions.\n\n`+
+ `Medical Safety Boundary: Epidemiological equivalence models illustrate statistical risk and are not diagnostic metrics.`;
  }
- return`Live air status: NAQI ${n} | PM₂.₅ ${pm25}µg/m³.\n\nKey actions for today:\n• Safe ventilation: ${fmt(safeWin.s)}–${fmt(safeWin.e)} only\n• Wear N95 mask outdoors ${n>=200?'(mandatory now)':'(recommended)'}\n• Wet-mop instead of dry sweep\n• No indoor mosquito coils or incense\n• Seal door gaps before nightfall\n\nAdd your Claude API key in Profile settings for personalized, context-aware AI responses to any question.\n\n VayuMitra provides pollution reduction guidance, not medical advice.`;
+
+ // 5. Community Defense & Civic Action
+ if(s.includes('community')||s.includes('neighborhood')||s.includes('complaint')||s.includes('sameer')||s.includes('delhi')||s.includes('fire')||s.includes('burn')||s.includes('report')){
+ return `Collective Community Smog Defense & Civic Action:\n\n`+
+ `• Neighborhood Aggregated Impact: When 300+ families coordinate low-emission routines and indoor sealing, neighborhood toxic particulate avoidance exceeds 140,000 µg and cuts hundreds of kilograms of urban CO2.\n\n`+
+ `• 1-Tap Civic Violation Reporting:\n`+
+ `  1. CPCB Sameer App: File geolocated photographic complaints for illegal industrial emissions and solid waste burning directly to the Central Pollution Control Board.\n`+
+ `  2. Green Delhi App: Submit municipal dust, leaf burning, and road construction violations with mandatory 48-hour administrative resolution tracking.\n\n`+
+ `• Community Alert Wall: Use VayuMitra's Community tab to broadcast neighborhood smoke plumes, warning schools and vulnerable seniors.\n\n`+
+ `Medical Safety Boundary: Maintain a safe distance when photographing illegal combustion sources to avoid acute toxic plume inhalation.`;
+ }
+
+ // 6. Severe Winter Smog & Thermal Inversion
+ if(s.includes('inversion')||s.includes('winter')||s.includes('smog')||s.includes('grap')||s.includes('boundary')){
+ return `Winter Smog & Diurnal Boundary Layer Inversion Physics:\n\n`+
+ `• Thermal Inversion Trap: During clear winter nights, rapid radiational cooling of the earth surface chills the lowest air layer. A warmer ceiling forms aloft, creating a thermal inversion lid that traps vehicular exhaust and smoke within 50-100 meters of the ground.\n\n`+
+ `• Inversion Peak (06:00-09:30 AM): Surface pollution concentration peaks when morning traffic mixes into the trapped boundary layer.\n\n`+
+ `• Solar Boundary Layer Breakup (01:00-04:00 PM): Solar heating warms the ground, inducing convective vertical mixing that breaks the inversion cap and disperses particulates. This is your safe cross-ventilation window.\n\n`+
+ `• GRAP Enforcements: Central Commission for Air Quality Management enforces Stage I (Moderate), Stage II (Very Poor), Stage III (Severe: ban on BS-III petrol/BS-IV diesel cars, construction halted), and Stage IV (Emergency: truck entry restricted, schools shifted online).\n\n`+
+ `Medical Safety Boundary: Adhere strictly to government GRAP emergency advisories during Severe+ smog episodes.`;
+ }
+
+ // 7. Family Demographic Protections (Kids, Elderly, Asthma)
+ if(s.includes('kid')||s.includes('play')||s.includes('child')||s.includes('school')||s.includes('elderly')||s.includes('senior')||s.includes('asthma')){
+ return `Family Demographic Vulnerability Guidance for NAQI ${n}:\n\n`+
+ `• Children (<12 yrs): Developing lungs and higher ventilation rates per kilogram result in 1.15x greater particulate deposition. ${n>=250?'Cancel all outdoor sports/assemblies today; move activities indoors.':'Limit outdoor play to the safe window.'}\n\n`+
+ `• Elderly Seniors (60+ yrs): Vulnerable to acute cardiovascular stress from PM2.5-induced autonomic imbalance. Maintain bedroom HEPA filtration continuously and hydrate well.\n\n`+
+ `• Asthma / COPD Patients: PM2.5 triggers bronchial spasms. Always keep prescribed rescue inhaler accessible; monitor peak expiratory flow.\n\n`+
+ `Medical Safety Boundary: Never alter prescribed inhaler regimens or dosages without explicit physician guidance.`;
+ }
+
+ // 8. Masks & Personal Protective Equipment
+ if(s.includes('mask')||s.includes('n95')||s.includes('ppe')){
+ return `Mask Filtration Efficacy for NAQI ${n}:\n\n`+
+ `• Cloth Masks: Filter only 20-30% of PM2.5 — fail against sub-micron winter aerosols.\n`+
+ `• Surgical Masks: Filter 40-60% — loose perimeter seal allows heavy lateral leakage.\n`+
+ `• N95 / KN95 / FFP2: 85-95% filtration with tight facial perimeter seal — Mandatory for outdoor transit when NAQI exceeds 150.\n\n`+
+ `Fit Protocol: Press malleable aluminum nose bridge wire firmly against nasal contour. Perform exhalation seal check: cup both hands over filter exterior and exhale sharply; no air should escape around eyes or cheeks.\n\n`+
+ `Medical Safety Boundary: Individuals with severe chronic lung disease should consult their physician regarding extended N95 breathing resistance.`;
+ }
+
+ // 9. DIY Box-Fan HEPA Purifier
+ if(s.includes('purifier')||s.includes('hepa')||s.includes('filter')||s.includes('fan')){
+ return `Frugal DIY Box-Fan HEPA Purifier Engineering:\n\n`+
+ `• Science & Performance: An 800 CFM table fan paired with an H13 cylindrical HEPA filter delivers clean air delivery equivalent to ₹18,000 commercial purifiers for ₹1,650 total cost.\n\n`+
+ `• Build in 3 Simple Steps:\n`+
+ `  1. Procure cylindrical replacement HEPA filter (~₹950 online) and 10-12 inch table fan (~₹700).\n`+
+ `  2. Seal the bottom orifice with sturdy cardboard and tape to eliminate unfiltered air bypass.\n`+
+ `  3. Mount fan on top facing upward, creating negative pressure inside cylinder that draws room air through HEPA pleats.\n\n`+
+ `• Room Sizing: Operates at 4.5 Air Changes per Hour (ACH) in typical 160 sq ft bedrooms, reducing particulate levels by 65-75% in 35 minutes.\n\n`+
+ `Medical Safety Boundary: Air purifiers mitigate environmental exposure but do not replace prescribed clinical treatments.`;
+ }
+
+ // Default Overview
+ return `Live Air Intelligence: NAQI ${n} (${naqiMeta(n).label}) | PM2.5 ${pm25} µg/m³ in ${city}.\n\n`+
+ `Priority Actions for Today:\n`+
+ `• Afternoon Safe Ventilation Window: ${fmt(safeWin.s)} to ${fmt(safeWin.e)} only (PM drops to ~${safeWin.min} µg/m³).\n`+
+ `• Outdoor Transit: Wear well-fitted N95 mask outdoors ${n>=200?'(mandatory now)':'(recommended)'}.\n`+
+ `• Indoor Surface Hygiene: Damp microfiber mopping instead of dry brooms.\n`+
+ `• Combustion Ban: Prohibit indoor incense, dhoop, and mosquito coils.\n`+
+ `• Perimeter Sealing: Seal exterior door draft gaps before 5:00 PM smog inversion onset.\n\n`+
+ `Add your Gemini or Claude API key in Profile settings for real-time generative responses. Built-in CPCB & Epidemiological Physics Engine active.\n\n`+
+ `Medical Safety Boundary: VayuMitra provides environmental exposure reduction guidance, not medical diagnosis.`;
 }
 
 // =========================================================
-// HEALTH ADVISOR (Claude API - UNIQUE)
+// HEALTH ADVISOR (GenAI Powered)
 // =========================================================
 document.getElementById('getHealthAdviceBtn').addEventListener('click',async()=>{
  const conditions=[...document.querySelectorAll('.cond-cb:checked')].map(c=>c.value).filter(v=>v!=='none');
@@ -1853,19 +1949,17 @@ document.getElementById('getHealthAdviceBtn').addEventListener('click',async()=>
  
  if(S.profile.apiKey){
  try{
- const resp=await fetch('https://api.anthropic.com/v1/messages',{
- method:'POST',
- headers:{'Content-Type':'application/json','x-api-key':S.profile.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
- body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1200,system:`You are VayuMitra, a preventive health advisor specializing in air pollution impact. You are NOT a doctor and always remind users to consult their physician. Provide evidence-based, India-specific guidance. ${context}`,messages:[{role:'user',content:`Given my medical context (${conditions.join(', ')||'no conditions'}) and current symptoms (${symptoms.join(', ')||'none'}), what should I do today to protect my health during this air pollution level? Include: 1) Immediate actions, 2) Medication precautions (generic, not specific doses), 3) When to seek emergency care, 4) Preventive nutrition. Keep it concise and practical.`}]})
- });
- if(!resp.ok)throw new Error('API '+resp.status);
- const data=await resp.json();
+ const sysPrompt=`You are VayuMitra, a preventive health advisor specializing in air pollution impact. You are NOT a doctor and always remind users to consult their physician. Provide evidence-based, India-specific guidance. ${context}`;
+ const userPrompt=`Given my medical context (${conditions.join(', ')||'no conditions'}) and current symptoms (${symptoms.join(', ')||'none'}), what should I do today to protect my health during this air pollution level? Include: 1) Immediate actions, 2) Medication precautions (generic, not specific doses), 3) When to seek emergency care, 4) Preventive nutrition. Keep it concise and practical.`;
+ const reply = await callGenAiApi(userPrompt, sysPrompt);
+ if(reply) {
  setSafeHtml(out, `<div style="padding:16px;background:var(--violet-light);border:1px solid #c4b5fd;border-radius:var(--r2);">
- <div style="font-weight:800;color:var(--violet);margin-bottom:10px;"> AI Health Advisor (Claude-powered)</div>
- <div style="font-size:12px;line-height:1.75;white-space:pre-wrap;">${escHtml(data.content?.[0]?.text||'No response')}</div>
+ <div style="font-weight:800;color:var(--violet);margin-bottom:10px;"> AI Health Advisor (GenAI Powered)</div>
+ <div style="font-size:12px;line-height:1.75;white-space:pre-wrap;">${escHtml(reply)}</div>
  <div style="margin-top:12px;padding:8px;background:white;border-radius:var(--r);font-size:11px;color:var(--text2);"> This is AI-generated preventive guidance, not medical diagnosis. Always consult your physician for medication decisions.</div>
  </div>`);
  return;
+ }
  }catch(e){}
  }
  
@@ -1881,12 +1975,12 @@ document.getElementById('getHealthAdviceBtn').addEventListener('click',async()=>
  advice+='<div class="notif warn" style="border-radius:var(--r);margin-bottom:8px;"><strong>Cough Management:</strong> Stay indoors in HEPA-filtered air. Warm turmeric milk (haldi doodh) reduces airway inflammation. Humidify the room to 50–60% RH. Persistent cough>2 days warrants a doctor visit.</div>';
  }
  if(!advice)advice='<div class="notif" style="border-radius:var(--r);margin-bottom:8px;"><strong>General Protection:</strong> Current NAQI '+pm25ToNaqi(S.air.pm25)+'. Stay indoors, wear N95 outside, wet-mop floors, avoid indoor combustion. Drink 3L water and eat turmeric-rich food today.</div>';
- advice+='<div style="font-size:11px;color:var(--text2);padding:8px;background:var(--surface2);border-radius:var(--r);"> Add Claude API key in Profile for personalized AI health guidance. This is general preventive information only.</div>';
+ advice+='<div style="font-size:11px;color:var(--text2);padding:8px;background:var(--surface2);border-radius:var(--r);"> Add Gemini or Claude API key in Profile for personalized AI health guidance. This is general preventive information only.</div>';
  setSafeHtml(out, advice);
 });
 
 // =========================================================
-// WEEK PLAN GENERATOR (UNIQUE)
+// WEEK PLAN GENERATOR (GenAI Powered)
 // =========================================================
 document.getElementById('genWeekPlanBtn').addEventListener('click',async()=>{
  const out=document.getElementById('weekPlanOutput');
@@ -1896,15 +1990,13 @@ document.getElementById('genWeekPlanBtn').addEventListener('click',async()=>{
  try{
  const fc=genForecast(S.air.pm25);
  const fcSummary=fc.map((d,i)=>`${i===0?'Today':d.day}: NAQI ${d.naqi} (${d.meta.label})`).join(', ');
- const resp=await fetch('https://api.anthropic.com/v1/messages',{
- method:'POST',
- headers:{'Content-Type':'application/json','x-api-key':S.profile.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
- body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1500,system:`You are VayuMitra, an Indian air quality lifestyle advisor. Create practical, day-by-day guidance. City: ${CITIES[S.cityKey]?.name}. Family: Kids=${S.profile.kids}, Elderly=${S.profile.elderly}, Asthma=${S.profile.asthma}. Forecast: ${fcSummary}.`,messages:[{role:'user',content:'Create a brief 7-day smog-protection action plan. For each day, give 2-3 specific actions based on the forecast. Include best days for outdoor activity, cleaning tasks, grocery stocking, etc. Keep it practical and India-specific.'}]})
- });
- if(!resp.ok)throw new Error('API error');
- const data=await resp.json();
- setSafeHtml(out, `<div style="white-space:pre-wrap;">${escHtml(data.content?.[0]?.text||'')}</div>`);
+ const sysPrompt=`You are VayuMitra, an Indian air quality lifestyle advisor. Create practical, day-by-day guidance. City: ${CITIES[S.cityKey]?.name}. Family: Kids=${S.profile.kids}, Elderly=${S.profile.elderly}, Asthma=${S.profile.asthma}. Forecast: ${fcSummary}.`;
+ const userPrompt='Create a brief 7-day smog-protection action plan. For each day, give 2-3 specific actions based on the forecast. Include best days for outdoor activity, cleaning tasks, grocery stocking, etc. Keep it practical and India-specific.';
+ const reply = await callGenAiApi(userPrompt, sysPrompt);
+ if(reply) {
+ setSafeHtml(out, `<div style="white-space:pre-wrap;">${escHtml(reply)}</div>`);
  return;
+ }
  }catch(e){}
  }
  
@@ -2246,7 +2338,7 @@ if(!S.communityLog.length){
 }
 
 // Add welcome AI message
-addMsg('ai',`Namaste! I'm VayuMitra (वायुमित्र), your family's smog protection copilot. \n\nI'm loading live air quality data for ${CITIES[S.cityKey]?.name}...\n\nAdd your Claude API key in Profile for fully personalized AI responses. Without it, I'll use my built-in physics engine.\n\nHow can I protect your family today?`);
+addMsg('ai',`Namaste! I'm VayuMitra (वायुमित्र), your family's smog protection copilot. \n\nI'm loading live air quality data for ${CITIES[S.cityKey]?.name}...\n\nAdd your Gemini or Claude API key in Profile for fully personalized real-time responses. Without it, I operate autonomously using my built-in CPCB & Epidemiological Physics Engine.\n\nHow can I protect your family today?`);
 
 const c=CITIES[S.cityKey]||CITIES['delhi'];
 const initHourly=synthHourly(c.fbPm25);
