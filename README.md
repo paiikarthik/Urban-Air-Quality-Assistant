@@ -1,4 +1,4 @@
-# VayuMitra (वायुमित्र) - Urban Air Quality Assistant & Smog Copilot
+# VayuMitra - Urban Air Quality Assistant & Smog Copilot
 
 **Prompt Wars 6 Submission** | Domain: **Urban Winter Smog & Community Air Defense**
 
